@@ -19,7 +19,7 @@ import { LIVE } from './live.js';
 // users (re-exported by hooks/useExtensionInstalled.js). Kept here, free of
 // React imports, so Node scripts can load the facts directly.
 export const EXTENSION_STORE_URL =
-  'https://chromewebstore.google.com/detail/datapit-%E2%80%94-linkedin-lookup/mgkohbpdpfgdfnlbipfkhnjadbncdgnj';
+  'https://chromewebstore.google.com/detail/datapit-%E2%80%94-contact-lookup/mgkohbpdpfgdfnlbipfkhnjadbncdgnj';
 
 // The Chrome extension. EXTENSION_VERSION is extension/manifest.json's
 // version (the download on the site); EXTENSION_STORE_VERSION is the one the
@@ -27,7 +27,7 @@ export const EXTENSION_STORE_URL =
 // upload — until then, pages note that the newest surfaces are download-only.
 export const EXTENSION_NAME = 'DataPit — Contact Lookup';
 export const EXTENSION_VERSION = '0.6.1';
-export const EXTENSION_STORE_VERSION = '0.5.0';
+export const EXTENSION_STORE_VERSION = '0.6.1';
 export const EXTENSION_SURFACES =
   'LinkedIn, Sales Navigator, company websites, Gmail, Google Calendar, HubSpot and Salesforce';
 
