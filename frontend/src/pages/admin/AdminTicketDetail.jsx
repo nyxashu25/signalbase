@@ -68,7 +68,9 @@ export function AdminTicketDetail() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLES[ticket.status]}`}>
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLES[ticket.status]}`}
+          >
             {ticket.status}
           </span>
           {ticket.status !== 'CLOSED' && (
@@ -89,7 +91,9 @@ export function AdminTicketDetail() {
           <div
             key={m.id}
             className={`rounded-lg border p-4 ${
-              m.authorType === 'ADMIN' ? 'border-mauve-magic/40 bg-mauve-magic/10' : 'border-white/10 bg-ink-900'
+              m.authorType === 'ADMIN'
+                ? 'border-mauve-magic/40 bg-mauve-magic/10'
+                : 'border-white/10 bg-ink-900'
             }`}
           >
             <div className="flex items-center justify-between">
@@ -126,7 +130,7 @@ export function AdminTicketDetail() {
           <button
             type="submit"
             disabled={!canReply || replying}
-            className="self-start rounded-md bg-gradient-action px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="self-start rounded-md bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {replying ? 'Sending…' : 'Send reply'}
           </button>

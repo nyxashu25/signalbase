@@ -10,7 +10,13 @@ import { cn } from './ui/cn.js';
 
 // type: 'CONTACTS' | 'COMPANIES' — which lists this button offers, and
 // which id field it sends when adding.
-export function AddToListButton({ type, contactId, companyId, size = 'sm', label = 'Add to list' }) {
+export function AddToListButton({
+  type,
+  contactId,
+  companyId,
+  size = 'sm',
+  label = 'Add to list',
+}) {
   const [open, setOpen] = useState(false);
   const [newListName, setNewListName] = useState('');
   const [addedTo, setAddedTo] = useState(null);
@@ -61,16 +67,14 @@ export function AddToListButton({ type, contactId, companyId, size = 'sm', label
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="true"
         aria-expanded={open}
-        className={cn(addedTo && 'text-emerald-600 dark:text-emerald-400')}
+        className={cn(addedTo && '!text-success')}
       >
         {addedTo ? 'Saved' : label}
       </Button>
 
       {open && (
         <div className="dp-pop-in absolute right-0 top-full z-20 mt-1 w-60 rounded-lg border border-border bg-surface-elevated p-1.5 shadow-dp-md">
-          <p className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
-            Add to list
-          </p>
+          <p className="px-2 py-1.5 text-xs font-semibold text-text-muted">Add to list</p>
           <div className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
             {matchingLists.length === 0 && (
               <p className="px-2 py-2 text-xs text-text-muted">No lists yet</p>
@@ -85,9 +89,7 @@ export function AddToListButton({ type, contactId, companyId, size = 'sm', label
               >
                 <ListChecks className="h-3.5 w-3.5 shrink-0 text-text-muted" aria-hidden="true" />
                 <span className="flex-1 truncate">{l.name}</span>
-                {addedTo === l.id && (
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Added</span>
-                )}
+                {addedTo === l.id && <span className="text-xs font-bold text-success">Added</span>}
               </button>
             ))}
           </div>
@@ -100,7 +102,7 @@ export function AddToListButton({ type, contactId, companyId, size = 'sm', label
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
               placeholder="New list name"
-              className="h-8 min-w-0 flex-1 rounded-md border border-border bg-surface-elevated px-2 text-xs text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
+              className="h-8 min-w-0 flex-1 rounded-md border border-control-border bg-surface-elevated px-2 text-xs text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
             />
             <Button
               type="submit"

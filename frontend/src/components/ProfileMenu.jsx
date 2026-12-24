@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { UserCircle, Settings, CreditCard, LifeBuoy, LogOut, ChevronDown, Check, Building2 } from 'lucide-react';
-import { useLogoutMutation, useListMyWorkspacesQuery, useSwitchWorkspaceMutation } from '../api/authApi.js';
+import {
+  UserCircle,
+  Settings,
+  CreditCard,
+  LifeBuoy,
+  LogOut,
+  ChevronDown,
+  Check,
+  Building2,
+} from 'lucide-react';
+import {
+  useLogoutMutation,
+  useListMyWorkspacesQuery,
+  useSwitchWorkspaceMutation,
+} from '../api/authApi.js';
 import { setSession, clearSession } from '../store/authSlice.js';
 import { LetterAvatar } from './ui/LetterAvatar.jsx';
 
@@ -84,15 +97,15 @@ export function ProfileMenu() {
           <div className="px-2.5 py-2">
             <p className="truncate text-sm font-bold text-text">{user?.name}</p>
             <p className="truncate text-xs text-text-muted">{user?.email}</p>
-            <p className="mt-1.5 truncate text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+            <p className="mt-1.5 truncate text-xs font-semibold text-text-muted">
               {workspace?.name}
-              {role && <span className="font-medium normal-case tracking-normal"> · {role}</span>}
+              {role && <span className="font-medium"> · {role}</span>}
             </p>
           </div>
           {workspaces && workspaces.length > 1 && (
             <>
               <div className="my-1 h-px bg-border" />
-              <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
+              <p className="px-2.5 pb-1 pt-1.5 text-xs font-semibold text-text-muted">
                 Switch workspace
               </p>
               {workspaces.map((w) => (
@@ -106,11 +119,13 @@ export function ProfileMenu() {
                   <Building2 className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{w.name}</span>
-                    <span className="block text-[11px] font-medium uppercase tracking-wide text-text-muted">
+                    <span className="block text-xs font-medium lowercase text-text-muted first-letter:uppercase">
                       {w.role}
                     </span>
                   </span>
-                  {w.current && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
+                  {w.current && (
+                    <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  )}
                 </button>
               ))}
             </>
@@ -131,7 +146,7 @@ export function ProfileMenu() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-500/10 dark:text-red-400"
+            className="flex w-full items-center gap-2.5 rounded-sm px-2.5 py-2 text-left text-sm font-medium text-danger hover:bg-danger/10"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             Log out

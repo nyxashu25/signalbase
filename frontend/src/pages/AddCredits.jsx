@@ -63,7 +63,7 @@ export function AddCredits() {
   const optionBase =
     'relative rounded-lg border bg-surface-elevated p-5 text-left transition-colors duration-150 ease-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
   const optionActive = 'border-primary ring-1 ring-primary';
-  const optionIdle = 'border-border hover:border-text-muted/40';
+  const optionIdle = 'border-border hover:border-control-border';
 
   return (
     <div className="max-w-2xl">
@@ -98,7 +98,7 @@ export function AddCredits() {
                 {pkg.badge}
               </StatusPill>
             )}
-            <p className="text-2xl font-extrabold tabular-nums text-text">
+            <p className="text-2xl font-bold tabular-nums text-text">
               {pkg.credits.toLocaleString()}
             </p>
             <p className="text-xs font-medium text-text-muted">credits</p>
@@ -132,11 +132,11 @@ export function AddCredits() {
               value={customAmount}
               onChange={(e) => setCustomAmount(e.target.value)}
               placeholder={`e.g. ${customRange ? customRange.min * 2 : 500}`}
-              className="h-9 w-40 rounded-md border border-border bg-surface-elevated px-3 text-sm text-text focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/25"
+              className="h-9 w-40 rounded-md border border-control-border bg-surface-elevated px-3 text-sm text-text focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
             />
             <span className="text-sm text-text-muted">credits</span>
             {customAmount && !customValid && customRange && (
-              <span className="text-xs text-red-600">
+              <span className="text-xs text-danger">
                 Must be between {customRange.min.toLocaleString()} and{' '}
                 {customRange.max.toLocaleString()}
               </span>

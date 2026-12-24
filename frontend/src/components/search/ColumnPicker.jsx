@@ -38,9 +38,7 @@ export function ColumnPicker({ columns, visible, onToggle }) {
       </Button>
       {open && (
         <div className="dp-pop-in absolute right-0 top-full z-30 mt-1 w-52 rounded-lg border border-border bg-surface-elevated p-1.5 shadow-dp-md">
-          <p className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
-            Show columns
-          </p>
+          <p className="px-2 py-1.5 text-xs font-semibold text-text-muted">Show columns</p>
           {columns.map((col) => (
             <label
               key={col.key}
@@ -53,7 +51,7 @@ export function ColumnPicker({ columns, visible, onToggle }) {
                 checked={col.locked || visible.includes(col.key)}
                 disabled={col.locked}
                 onChange={() => onToggle(col.key)}
-                className="h-4 w-4 rounded-sm border-border"
+                className="h-4 w-4 rounded-sm border-control-border"
               />
               {col.label}
             </label>

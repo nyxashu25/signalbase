@@ -126,7 +126,9 @@ export function Billing() {
   // personal.
   const totalEver = (summary?.balance ?? 0) + (summary?.creditsUsed ?? 0);
   const usedPct =
-    summary && totalEver > 0 ? Math.min(100, Math.round((summary.creditsUsed / totalEver) * 100)) : 0;
+    summary && totalEver > 0
+      ? Math.min(100, Math.round((summary.creditsUsed / totalEver) * 100))
+      : 0;
 
   return (
     <div>
@@ -143,15 +145,18 @@ export function Billing() {
       {/* Plan overview */}
       <Card className="p-5">
         <div className="grid grid-cols-2 gap-6 md:grid-cols-5">
-          <Metric label="Current plan" hint="Change plans below — upgrades apply immediately. Paid plans come in seat blocks (paid + free seats); every teammate earns their own monthly credits.">
-            <span className="text-2xl font-extrabold text-text">{currentPlan?.name ?? '—'}</span>
+          <Metric
+            label="Current plan"
+            hint="Change plans below — upgrades apply immediately. Paid plans come in seat blocks (paid + free seats); every teammate earns their own monthly credits."
+          >
+            <span className="mr-2 text-2xl font-bold text-text">{currentPlan?.name ?? '—'}</span>
             {summary?.blocks > 0 && (
-              <span className="ml-2 text-xs font-medium text-text-muted">
+              <span className="mr-2 inline-block whitespace-nowrap text-xs font-medium text-text-muted">
                 {summary.blocks} {summary.blocks === 1 ? 'block' : 'blocks'}
               </span>
             )}
             {currentPlan && currentPlan.price > 0 && currentInterval && summary?.blocks > 0 && (
-              <span className="ml-2 text-xs font-medium text-text-muted">
+              <span className="mr-2 inline-block whitespace-nowrap text-xs font-medium text-text-muted">
                 {formatUsd(
                   planTotalForInterval(currentPlan.key, currentInterval.key, summary.blocks),
                 )}
@@ -159,8 +164,11 @@ export function Billing() {
               </span>
             )}
           </Metric>
-          <Metric label="Your balance" hint="Your personal credits, available right now — every teammate has their own balance.">
-            <span className="text-2xl font-extrabold tabular-nums text-text">
+          <Metric
+            label="Your balance"
+            hint="Your personal credits, available right now — every teammate has their own balance."
+          >
+            <span className="text-2xl font-bold tabular-nums text-text">
               {summary?.balance ?? '—'}
             </span>
           </Metric>
@@ -169,21 +177,24 @@ export function Billing() {
             hint="Paid + free seats in use vs what your blocks provide. Pending members can log in but can't spend until a block covers them."
           >
             {summary?.capacity ? (
-              <span className="text-base font-bold tabular-nums text-text">
-                {summary.assigned.paid}/{summary.capacity.paid} paid ·{' '}
-                {summary.assigned.free}/{summary.capacity.free} free
+              <span className="mr-2 text-base font-bold tabular-nums text-text">
+                {summary.assigned.paid}/{summary.capacity.paid} paid · {summary.assigned.free}/
+                {summary.capacity.free} free
               </span>
             ) : (
               <span className="text-base font-bold text-text">—</span>
             )}
             {pendingCount > 0 && (
-              <span className="ml-2 text-xs font-semibold text-amber-500">
+              <span className="inline-block whitespace-nowrap text-xs font-semibold text-warning">
                 {pendingCount} pending
               </span>
             )}
           </Metric>
-          <Metric label="Used this cycle" hint="Credits you personally spent since your last grant.">
-            <span className="text-2xl font-extrabold tabular-nums text-text">
+          <Metric
+            label="Used this cycle"
+            hint="Credits you personally spent since your last grant."
+          >
+            <span className="text-2xl font-bold tabular-nums text-text">
               {summary?.creditsUsed ?? '—'}
             </span>
           </Metric>
@@ -197,8 +208,15 @@ export function Billing() {
           >
             <span className="text-base font-bold text-text">
               {isLocked && lockedUntil
-                ? lockedUntil.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
-                : nextMonthStart().toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                ? lockedUntil.toLocaleDateString(undefined, {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                  })
+                : nextMonthStart().toLocaleDateString(undefined, {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
             </span>
           </Metric>
         </div>
@@ -235,7 +253,7 @@ export function Billing() {
                 setBlockChoice(Math.max(1, Math.min(200, Number(e.target.value) || 1)))
               }
               aria-label="Seat blocks"
-              className="h-8 w-16 rounded-md border border-border bg-surface-elevated px-2 text-sm tabular-nums text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
+              className="h-8 w-16 rounded-md border border-control-border bg-surface-elevated px-2 text-sm tabular-nums text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
             />
           </label>
           <SegmentedControl
@@ -251,7 +269,11 @@ export function Billing() {
         </div>
       </div>
       {pendingCount > 0 && (
-        <Banner tone="info" className="mb-3" title={`${pendingCount} teammate${pendingCount === 1 ? '' : 's'} awaiting payment`}>
+        <Banner
+          tone="info"
+          className="mb-3"
+          title={`${pendingCount} teammate${pendingCount === 1 ? '' : 's'} awaiting payment`}
+        >
           Buying {summary?.suggestedBlocks ?? 1}{' '}
           {(summary?.suggestedBlocks ?? 1) === 1 ? 'block' : 'blocks'} covers everyone currently in
           your workspace — each newly covered teammate gets a one-time 1,500-credit welcome gift.
@@ -281,7 +303,11 @@ export function Billing() {
             <Card
               key={plan.key}
               className={`flex flex-col p-5 ${
-                isCurrent ? 'border-primary ring-1 ring-primary' : plan.popular ? 'border-primary/40' : ''
+                isCurrent
+                  ? 'border-primary ring-1 ring-primary'
+                  : plan.popular
+                    ? 'border-primary/40'
+                    : ''
               }`}
             >
               <div className="flex items-center justify-between">
@@ -289,7 +315,7 @@ export function Billing() {
                 {isCurrent && <StatusPill tone="accent">Current</StatusPill>}
                 {!isCurrent && plan.popular && <StatusPill tone="accent">Popular</StatusPill>}
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-text">
+              <p className="mt-2 text-2xl font-bold text-text">
                 {formatUsd(displayPrice)}
                 {plan.key !== 'FREE' && (
                   <span className="text-xs font-medium text-text-muted">/{cadenceUnit}</span>
@@ -344,7 +370,10 @@ export function Billing() {
               <ul className="mt-4 flex flex-1 flex-col gap-1.5 text-xs text-text-muted">
                 {plan.features.map((f) => (
                   <li key={f} className="flex items-start gap-1.5">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" aria-hidden="true" />
+                    <Check
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success"
+                      aria-hidden="true"
+                    />
                     {f}
                   </li>
                 ))}
@@ -390,7 +419,11 @@ export function Billing() {
             {transactions && transactions.results.length === 0 && (
               <tr>
                 <td colSpan={5}>
-                  <EmptyState compact illustration={<Illustration.Billing />} title="No transactions yet">
+                  <EmptyState
+                    compact
+                    illustration={<Illustration.Billing />}
+                    title="No transactions yet"
+                  >
                     Reveals, exports, grants, and purchases all show up here as they happen.{' '}
                     <Link to="/app/people" className="font-semibold text-primary hover:underline">
                       Find your first contact
@@ -418,7 +451,7 @@ export function Billing() {
 function Metric({ label, hint, children }) {
   return (
     <div>
-      <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
+      <p className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
         {label}
         {hint && <InfoHint content={hint} />}
       </p>

@@ -87,10 +87,7 @@ export function TicketDetail() {
         {ticket.messages.map((m) => {
           const isAdmin = m.authorType === 'ADMIN';
           return (
-            <Card
-              key={m.id}
-              className={`p-4 ${isAdmin ? 'border-primary/30 bg-primary/5' : ''}`}
-            >
+            <Card key={m.id} className={`p-4 ${isAdmin ? 'border-primary/30 bg-primary/5' : ''}`}>
               <div className="flex items-center gap-2.5">
                 <LetterAvatar name={isAdmin ? 'DataPit' : m.authorName} size="sm" />
                 <span className="text-xs font-bold text-text">
@@ -113,11 +110,9 @@ export function TicketDetail() {
       ) : (
         <form onSubmit={handleReply} className="mt-6 flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-text-muted">
-              Reply
-            </span>
+            <span className="text-xs font-semibold text-text-muted">Reply</span>
             <span
-              className={`text-xs tabular-nums ${overLimit ? 'text-red-600' : 'text-text-muted'}`}
+              className={`text-xs tabular-nums ${overLimit ? 'text-danger' : 'text-text-muted'}`}
             >
               {wordCount}/{maxWords} words
             </span>
@@ -127,13 +122,19 @@ export function TicketDetail() {
             onChange={(e) => setBody(e.target.value)}
             rows={4}
             placeholder="Write a reply…"
-            className={`rounded-md border bg-surface-elevated px-3 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-focus/25 ${
-              overLimit ? 'border-red-500' : 'border-border focus:border-focus'
+            className={`rounded-md border bg-surface-elevated px-3 py-2 text-sm text-text focus:outline-none focus:ring-1 focus:ring-focus ${
+              overLimit ? 'border-danger' : 'border-control-border focus:border-focus'
             }`}
           />
           {error && <Banner tone="danger">{error}</Banner>}
           <div>
-            <Button type="submit" variant="primary" icon={Send} loading={replying} disabled={!canReply}>
+            <Button
+              type="submit"
+              variant="primary"
+              icon={Send}
+              loading={replying}
+              disabled={!canReply}
+            >
               Send reply
             </Button>
           </div>

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GuidedTour } from './GuidedTour.jsx';
@@ -99,9 +99,7 @@ describe('GuidedTour', () => {
     await user.click(screen.getByRole('button', { name: 'Skip tour' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await waitFor(() =>
-      expect(store.getState().auth.user.tutorialCompletedAt).toBeTruthy(),
-    );
+    await waitFor(() => expect(store.getState().auth.user.tutorialCompletedAt).toBeTruthy());
   });
 
   it('still dismisses locally even if the complete request fails', async () => {

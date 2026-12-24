@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ListChecks, Plus, Users, Building2, Trash2 } from 'lucide-react';
-import { useListListsQuery, useCreateListMutation, useDeleteListMutation } from '../api/listsApi.js';
+import { Plus, Users, Building2, Trash2 } from 'lucide-react';
+import {
+  useListListsQuery,
+  useCreateListMutation,
+  useDeleteListMutation,
+} from '../api/listsApi.js';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { Button } from '../components/ui/Button.jsx';
-import { Card, TableFrame, thClass, tdClass, tdMutedClass, trClass } from '../components/ui/Card.jsx';
+import {
+  Card,
+  TableFrame,
+  thClass,
+  tdClass,
+  tdMutedClass,
+  trClass,
+} from '../components/ui/Card.jsx';
 import { EmptyState } from '../components/ui/EmptyState.jsx';
 import { Illustration } from '../components/ui/illustrations.jsx';
 import { SkeletonRows } from '../components/ui/Skeleton.jsx';
@@ -80,7 +91,7 @@ export function Lists() {
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="e.g. Q3 finance leaders"
-                className="h-9 w-64 rounded-md border border-border bg-surface-elevated px-3 text-sm font-normal text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
+                className="h-9 w-64 rounded-md border border-control-border bg-surface-elevated px-3 text-sm font-normal text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
               />
             </label>
             <div className="flex flex-col gap-1 text-xs font-semibold text-text-muted">
@@ -180,7 +191,9 @@ export function Lists() {
                       {list.name}
                     </Link>
                   </td>
-                  <td className={tdMutedClass}>{list.type === 'CONTACTS' ? 'People' : 'Companies'}</td>
+                  <td className={tdMutedClass}>
+                    {list.type === 'CONTACTS' ? 'People' : 'Companies'}
+                  </td>
                   <td className={`${tdMutedClass} tabular-nums`}>{list._count?.items ?? 0}</td>
                   <td className={tdMutedClass}>
                     {list.createdAt ? new Date(list.createdAt).toLocaleDateString() : '—'}
@@ -194,7 +207,7 @@ export function Lists() {
                         icon={Trash2}
                         aria-label={`Delete ${list.name}`}
                         onClick={() => handleDelete(list)}
-                        className="hover:text-red-600"
+                        className="hover:!text-danger"
                       />
                     </Tooltip>
                   </td>

@@ -38,10 +38,10 @@ function TooltipInner({ content, children, side = 'top', align = 'center', delay
           align={align}
           sideOffset={6}
           collisionPadding={8}
-          className="z-[80] max-w-xs rounded-sm bg-ink-950 px-2.5 py-1.5 text-xs font-medium leading-snug text-white shadow-dp-md dp-pop-in"
+          className="z-[80] max-w-xs rounded-sm bg-text px-2.5 py-1.5 text-xs font-medium leading-snug text-bg shadow-dp-md dp-pop-in"
         >
           {content}
-          <RadixTooltip.Arrow className="fill-ink-950" width={10} height={5} />
+          <RadixTooltip.Arrow className="fill-text" width={10} height={5} />
         </RadixTooltip.Content>
       </RadixTooltip.Portal>
     </RadixTooltip.Root>
@@ -58,7 +58,7 @@ export function InfoHint({ content, className }) {
         type="button"
         aria-label="More info"
         className={cn(
-          'inline-flex h-4 w-4 items-center justify-center rounded-full text-text-muted/70 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+          '-m-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
           className,
         )}
       >

@@ -5,23 +5,23 @@ import { cn } from './cn.js';
 
 const TONES = {
   info: {
-    wrap: 'border-sky-500/25 bg-sky-500/10 text-text',
-    icon: 'text-sky-500',
+    wrap: 'border-primary/25 bg-surface-tint text-text',
+    icon: 'text-primary',
     Icon: Info,
   },
   warning: {
-    wrap: 'border-amber-500/30 bg-amber-500/10 text-text',
-    icon: 'text-amber-500',
+    wrap: 'border-warning/40 bg-warning/10 text-text',
+    icon: 'text-warning',
     Icon: AlertTriangle,
   },
   success: {
-    wrap: 'border-emerald-500/30 bg-emerald-500/10 text-text',
-    icon: 'text-emerald-500',
+    wrap: 'border-success/40 bg-success/10 text-text',
+    icon: 'text-success',
     Icon: CheckCircle2,
   },
   danger: {
-    wrap: 'border-red-500/30 bg-red-500/10 text-text',
-    icon: 'text-red-500',
+    wrap: 'border-danger/40 bg-danger/10 text-text',
+    icon: 'text-danger',
     Icon: XCircle,
   },
 };
@@ -69,7 +69,8 @@ export function Banner({
     onDismiss?.();
   }
 
-  const actionClass = 'shrink-0 text-sm font-semibold underline-offset-2 hover:underline';
+  const actionClass =
+    'inline-flex min-h-[28px] shrink-0 items-center rounded-sm text-sm font-semibold underline-offset-2 hover:underline sm:-my-1';
 
   return (
     <div
@@ -81,26 +82,29 @@ export function Banner({
       )}
     >
       <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', icon)} aria-hidden="true" />
-      <div className="min-w-0 flex-1">
-        {title && <p className="font-semibold">{title}</p>}
-        {children && <div className={cn(title && 'mt-0.5', 'text-text-muted')}>{children}</div>}
+      {/* On a phone the action goes under the text instead of squeezing it. */}
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:gap-3">
+        <div className="min-w-0 flex-1">
+          {title && <p className="font-semibold">{title}</p>}
+          {children && <div className={cn(title && 'mt-0.5', 'text-text-muted')}>{children}</div>}
+        </div>
+        {action &&
+          (actionTo ? (
+            <Link to={actionTo} className={actionClass}>
+              {action}
+            </Link>
+          ) : (
+            <button type="button" onClick={onAction} className={actionClass}>
+              {action}
+            </button>
+          ))}
       </div>
-      {action &&
-        (actionTo ? (
-          <Link to={actionTo} className={actionClass}>
-            {action}
-          </Link>
-        ) : (
-          <button type="button" onClick={onAction} className={actionClass}>
-            {action}
-          </button>
-        ))}
       {dismissible && (
         <button
           type="button"
           onClick={dismiss}
           aria-label="Dismiss"
-          className="-mr-1 -mt-0.5 rounded-sm p-1 text-text-muted hover:bg-black/5 hover:text-text dark:hover:bg-white/10"
+          className="-mr-1 -mt-0.5 rounded-sm p-1 text-text-muted hover:bg-text/10 hover:text-text"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

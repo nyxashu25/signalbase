@@ -50,7 +50,7 @@ export function EmailVerifier() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="name@company.com"
-          className="h-9 min-w-0 flex-1 rounded-md border border-border bg-surface-elevated px-3 text-sm text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25"
+          className="h-9 min-w-0 flex-1 rounded-md border border-control-border bg-surface-elevated px-3 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
         />
         <Button type="submit" variant="primary" loading={isLoading} disabled={!email.trim()}>
           {isLoading ? 'Checking…' : 'Verify'}

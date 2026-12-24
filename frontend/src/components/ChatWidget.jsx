@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSubmitContactRequestMutation } from '../api/marketingApi.js';
 import { RabbitAvatar } from './RabbitAvatar.jsx';
+import { Button } from './ui/Button.jsx';
 import { FREE_PLAN_MONTHLY_CREDITS } from '../data/plans.js';
 import {
   DATAPIT_SUMMARY,
@@ -75,22 +76,22 @@ export function ChatWidget() {
   return (
     <div className="fixed bottom-5 right-5 z-40">
       {open && (
-        <div className="mb-3 flex h-[480px] w-[92vw] max-w-[340px] flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-dp-md">
-          <header className="flex items-center justify-between gap-2 bg-gradient-action px-4 py-3">
+        <div className="mb-3 flex h-[480px] max-h-[calc(100svh-7rem)] w-[92vw] max-w-[340px] flex-col overflow-hidden rounded-xl border border-border bg-surface-elevated shadow-dp-md">
+          <header className="flex items-center justify-between gap-2 bg-primary px-4 py-3 text-on-primary">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
-                <RabbitAvatar className="h-5 w-5 text-white" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-on-primary/15">
+                <RabbitAvatar className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-sm font-bold text-white">DataPit</p>
-                <p className="text-[11px] text-white/80">Ask us anything</p>
+                <p className="text-sm font-semibold">DataPit</p>
+                <p className="text-xs">Ask us anything</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close chat"
-              className="shrink-0 rounded-md p-1 text-white/80 hover:bg-white/10 hover:text-white"
+              className="shrink-0 rounded-md p-1.5 hover:bg-on-primary/15 focus-visible:outline-on-primary"
             >
               <CloseIcon className="h-4 w-4" />
             </button>
@@ -100,7 +101,7 @@ export function ChatWidget() {
             {view === 'menu' && (
               <div className="flex flex-col gap-4">
                 <p className="text-sm text-text-muted">
-                  Hi. Pick a question below, or reach a real person if you'd rather talk to us
+                  Hi. Pick a question below, or reach a real person if you&apos;d rather talk to us
                   directly.
                 </p>
                 <div className="flex flex-col gap-2">
@@ -112,27 +113,25 @@ export function ChatWidget() {
                         setActiveFaq(faq);
                         setView('answer');
                       }}
-                      className="rounded-md border border-border px-3 py-2 text-left text-sm text-text transition-colors hover:border-primary/40 hover:bg-surface"
+                      className="rounded-md border border-border px-3 py-2 text-left text-sm text-text transition-colors hover:border-control-border hover:bg-surface-hover"
                     >
                       {faq.q}
                     </button>
                   ))}
                 </div>
                 <div className="mt-2 flex flex-col gap-2 border-t border-border pt-4">
-                  <p className="text-xs font-bold uppercase tracking-wide text-text-muted">
-                    Need a human?
-                  </p>
+                  <p className="text-xs font-semibold text-text-muted">Need a human?</p>
                   <button
                     type="button"
                     onClick={() => openTicket('support')}
-                    className="rounded-md bg-surface px-3 py-2 text-left text-sm font-medium text-text hover:bg-border/60"
+                    className="rounded-md bg-surface px-3 py-2 text-left text-sm font-medium text-text hover:bg-surface-hover"
                   >
                     Contact support
                   </button>
                   <button
                     type="button"
                     onClick={() => openTicket('enterprise')}
-                    className="rounded-md bg-surface px-3 py-2 text-left text-sm font-medium text-text hover:bg-border/60"
+                    className="rounded-md bg-surface px-3 py-2 text-left text-sm font-medium text-text hover:bg-surface-hover"
                   >
                     Talk to Enterprise sales
                   </button>
@@ -144,13 +143,13 @@ export function ChatWidget() {
               <div className="flex flex-col gap-4">
                 <BackButton onClick={backToMenu} />
                 <div className="rounded-md bg-surface p-3">
-                  <p className="text-sm font-bold text-text">{activeFaq.q}</p>
+                  <p className="text-sm font-semibold text-text">{activeFaq.q}</p>
                   <p className="mt-2 text-sm leading-relaxed text-text-muted">{activeFaq.a}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openTicket('support')}
-                  className="w-fit text-xs font-bold text-primary hover:underline"
+                  className="w-fit text-xs font-semibold text-primary hover:underline"
                 >
                   Still need help? Contact support →
                 </button>
@@ -160,12 +159,12 @@ export function ChatWidget() {
             {view === 'ticket' && (
               <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 <BackButton onClick={backToMenu} />
-                <p className="text-sm font-bold text-text">
+                <p className="text-sm font-semibold text-text">
                   {ticketCategory === 'enterprise' ? 'Talk to Enterprise sales' : 'Contact support'}
                 </p>
                 <p className="text-xs text-text-muted">
-                  Use the email registered to your DataPit workspace — we can't send this without
-                  it.
+                  Use the email registered to your DataPit workspace — we can&apos;t send this
+                  without it.
                 </p>
                 <Field label="Name" value={form.name} onChange={updateField('name')} required />
                 <Field
@@ -182,38 +181,34 @@ export function ChatWidget() {
                     rows={4}
                     value={form.message}
                     onChange={updateField('message')}
-                    className="rounded-md border border-border bg-surface-elevated px-2.5 py-2 text-sm text-text outline-none focus:border-focus"
+                    className="rounded-md border border-control-border bg-surface-elevated px-2.5 py-2 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
                   />
                 </label>
                 {error && (
-                  <p className="text-xs text-red-600">
+                  <p className="text-xs text-danger">
                     {error.data?.error?.message || 'Could not send your message. Please try again.'}
                   </p>
                 )}
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="mt-1 rounded-md bg-gradient-action px-4 py-2 text-sm font-bold text-white transition-transform duration-150 ease-brand hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
-                >
+                <Button type="submit" variant="primary" disabled={isLoading} className="mt-1">
                   {isLoading ? 'Sending…' : 'Send'}
-                </button>
+                </Button>
               </form>
             )}
 
             {view === 'ticket-sent' && (
               <div className="flex flex-col items-center gap-3 py-10 text-center">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15">
-                  <CheckIcon className="h-5 w-5 text-emerald-500" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-success/10">
+                  <CheckIcon className="h-5 w-5 text-success" />
                 </span>
-                <p className="text-sm font-bold text-text">Message sent</p>
-                <p className="text-xs text-text-muted">We'll reply to {form.email} shortly.</p>
+                <p className="text-sm font-semibold text-text">Message sent</p>
+                <p className="text-xs text-text-muted">We&apos;ll reply to {form.email} shortly.</p>
                 <button
                   type="button"
                   onClick={() => {
                     setForm(emptyForm);
                     backToMenu();
                   }}
-                  className="mt-2 text-xs font-bold text-primary hover:underline"
+                  className="mt-2 text-xs font-semibold text-primary hover:underline"
                 >
                   Ask something else
                 </button>
@@ -228,7 +223,7 @@ export function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? 'Close chat' : 'Open chat'}
         aria-expanded={open}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-action text-white shadow-[0_10px_30px_rgba(148,0,222,0.4)] transition-transform duration-150 ease-brand hover:-translate-y-0.5"
+        className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-dp-md transition-colors duration-150 ease-brand hover:bg-primary-hover"
       >
         {open ? <CloseIcon className="h-6 w-6" /> : <RabbitAvatar className="h-7 w-7" />}
       </button>
@@ -241,7 +236,7 @@ function BackButton({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-fit text-xs font-bold text-primary hover:underline"
+      className="w-fit text-xs font-semibold text-primary hover:underline"
     >
       ← Back
     </button>
@@ -254,7 +249,7 @@ function Field({ label, ...props }) {
       {label}
       <input
         {...props}
-        className="h-9 rounded-md border border-border bg-surface-elevated px-2.5 text-sm text-text outline-none focus:border-focus"
+        className="h-9 rounded-md border border-control-border bg-surface-elevated px-2.5 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
       />
     </label>
   );

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-react';
 import { cn } from './cn.js';
@@ -6,10 +14,10 @@ import { cn } from './cn.js';
 const ToastContext = createContext(null);
 
 const TONES = {
-  success: { Icon: CheckCircle2, icon: 'text-emerald-500' },
-  info: { Icon: Info, icon: 'text-sky-500' },
-  warning: { Icon: AlertTriangle, icon: 'text-amber-500' },
-  error: { Icon: XCircle, icon: 'text-red-500' },
+  success: { Icon: CheckCircle2, icon: 'text-success' },
+  info: { Icon: Info, icon: 'text-primary' },
+  warning: { Icon: AlertTriangle, icon: 'text-warning' },
+  error: { Icon: XCircle, icon: 'text-danger' },
 };
 
 const DEFAULT_DURATION_MS = 5000;

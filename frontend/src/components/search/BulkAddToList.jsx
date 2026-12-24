@@ -65,7 +65,7 @@ export function BulkAddToList({ type, ids, onDone }) {
       </Button>
       {open && (
         <div className="dp-pop-in absolute bottom-full left-0 z-40 mb-2 w-60 rounded-lg border border-border bg-surface-elevated p-1.5 shadow-dp-md">
-          <p className="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
+          <p className="px-2 py-1.5 text-xs font-semibold text-text-muted">
             Add {ids.length} to list
           </p>
           <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto">

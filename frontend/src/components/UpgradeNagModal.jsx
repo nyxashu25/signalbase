@@ -74,7 +74,7 @@ export function UpgradeNagModal() {
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        <h2 className="mt-4 text-lg font-bold text-text">You're on the Free plan</h2>
+        <h2 className="mt-4 text-lg font-bold text-text">You&apos;re on the Free plan</h2>
         <p className="mt-2 text-sm text-text-muted">
           Upgrade to a seat-block plan to bring in your team: every paid seat earns up to 2,000
           personal credits a month, free bonus seats earn 1,500, and each newly covered teammate

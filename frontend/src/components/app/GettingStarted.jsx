@@ -42,9 +42,13 @@ export function GettingStarted({ progress, isLoading }) {
                 <Sparkles className="h-5 w-5 text-primary" aria-hidden="true" />
               )}
               <h2 className="text-base font-bold text-text">
-                {done ? 'You’re all set' : `${progress.completedCount} of ${progress.totalCount} done`}
+                {done
+                  ? 'You’re all set'
+                  : `${progress.completedCount} of ${progress.totalCount} done`}
               </h2>
-              <span className="text-sm font-semibold tabular-nums text-text-muted">{progress.percent}%</span>
+              <span className="text-sm font-semibold tabular-nums text-text-muted">
+                {progress.percent}%
+              </span>
             </div>
             <div
               role="progressbar"
@@ -62,8 +66,9 @@ export function GettingStarted({ progress, isLoading }) {
             <p className="mt-2 text-sm text-text-muted">
               {done ? (
                 <>
-                  You earned <span className="font-semibold text-text">{progress.creditsEarned} credits</span> along
-                  the way. Switch to Overview for your workspace at a glance.
+                  You earned{' '}
+                  <span className="font-semibold text-text">{progress.creditsEarned} credits</span>{' '}
+                  along the way. Switch to Overview for your workspace at a glance.
                 </>
               ) : (
                 <>
@@ -103,7 +108,7 @@ function GroupCard({ group, nextTaskKey }) {
   const collapsible = completedTasks.length > 0 && !group.completed;
 
   return (
-    <Card className={cn('flex flex-col p-4', group.completed && 'border-emerald-500/30')}>
+    <Card className={cn('flex flex-col p-4', group.completed && 'border-success/40')}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-sm font-bold text-text">{group.label}</h3>
@@ -141,7 +146,9 @@ function GroupCard({ group, nextTaskKey }) {
               ...openTasks.map((task) => (
                 <TaskRow key={task.key} task={task} isNext={task.key === nextTaskKey} />
               )),
-              ...(showDone ? completedTasks.map((task) => <TaskRow key={task.key} task={task} compact />) : []),
+              ...(showDone
+                ? completedTasks.map((task) => <TaskRow key={task.key} task={task} compact />)
+                : []),
             ]}
       </ul>
 
@@ -150,9 +157,12 @@ function GroupCard({ group, nextTaskKey }) {
           type="button"
           onClick={() => setShowDone((v) => !v)}
           aria-expanded={showDone}
-          className="mt-2 inline-flex items-center gap-1 self-start text-xs font-semibold text-text-muted hover:text-text"
+          className="mt-1.5 inline-flex min-h-[28px] items-center gap-1 self-start rounded-sm text-xs font-semibold text-text-muted hover:text-text"
         >
-          <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', showDone && 'rotate-180')} aria-hidden="true" />
+          <ChevronDown
+            className={cn('h-3.5 w-3.5 transition-transform', showDone && 'rotate-180')}
+            aria-hidden="true"
+          />
           {showDone ? 'Hide' : 'Show'} {completedTasks.length} completed
         </button>
       )}
@@ -163,25 +173,22 @@ function GroupCard({ group, nextTaskKey }) {
 function TaskRow({ task, isNext = false, compact = false }) {
   const locked = Boolean(task.requiresPlan) || !task.available;
   const Icon = task.completed ? CheckCircle2 : locked ? Lock : Circle;
-  const iconClass = task.completed
-    ? 'text-emerald-500'
-    : isNext
-      ? 'text-primary'
-      : 'text-text-muted/60';
+  const iconClass = task.completed ? 'text-success' : isNext ? 'text-primary' : 'text-text-muted';
 
   return (
     <li
-      className={cn(
-        'flex items-center gap-3 py-2.5',
-        compact && 'py-2',
-        !task.available && 'opacity-60',
-      )}
+      className={cn('flex items-center gap-3 py-2.5', compact && 'py-2')}
       data-task={task.key}
       data-state={task.completed ? 'done' : locked ? 'locked' : isNext ? 'next' : 'open'}
     >
       <Icon className={cn('h-4 w-4 shrink-0', iconClass)} aria-hidden="true" />
       <div className="min-w-0 flex-1">
-        <p className={cn('text-sm font-medium', task.completed ? 'text-text-muted line-through decoration-border' : 'text-text')}>
+        <p
+          className={cn(
+            'text-sm font-medium',
+            task.completed ? 'text-text-muted line-through decoration-border' : 'text-text',
+          )}
+        >
           {task.label}
         </p>
         {!compact && <p className="text-xs text-text-muted">{task.description}</p>}
@@ -191,7 +198,7 @@ function TaskRow({ task, isNext = false, compact = false }) {
           <span className="text-[11px] font-bold tabular-nums text-text-muted">+{task.reward}</span>
         )}
         {task.completed && task.rewardedCredits > 0 && (
-          <span className="text-[11px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <span className="text-[11px] font-bold tabular-nums text-success">
             +{task.rewardedCredits}
           </span>
         )}

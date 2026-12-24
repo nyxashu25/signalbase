@@ -9,7 +9,6 @@ import {
   Building2,
   Plus,
   ArrowUpRight,
-  Activity,
   MailOpen,
   TrendingDown,
 } from 'lucide-react';
@@ -125,7 +124,9 @@ export function Dashboard() {
 
       <InstallExtensionCard />
 
-      {view === 'getting-started' && <GettingStarted progress={progress} isLoading={loadingProgress} />}
+      {view === 'getting-started' && (
+        <GettingStarted progress={progress} isLoading={loadingProgress} />
+      )}
       {view === 'overview' && <Overview />}
       {view === 'tools' && (
         <div className="max-w-2xl">
@@ -260,9 +261,9 @@ function Overview() {
 
 function StatTile({ to, icon: Icon, label, hint, value, loading = false }) {
   return (
-    <Card className="group relative p-4 transition-colors hover:border-text-muted/40">
+    <Card className="group relative p-4 transition-colors hover:border-control-border">
       <div className="flex items-center justify-between">
-        <div className="flex min-w-0 items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
+        <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-text-muted">
           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{label}</span>
           <InfoHint content={hint} />
@@ -270,7 +271,7 @@ function StatTile({ to, icon: Icon, label, hint, value, loading = false }) {
         <Link
           to={to}
           aria-label={`Open ${label}`}
-          className="rounded-sm p-0.5 text-text-muted/60 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+          className="rounded-sm p-0.5 text-text-muted opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
         >
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>
@@ -278,7 +279,9 @@ function StatTile({ to, icon: Icon, label, hint, value, loading = false }) {
       {loading ? (
         <Skeleton className="mt-3 h-8 w-16" />
       ) : (
-        <p className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight text-text">{value ?? '—'}</p>
+        <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-text">
+          {value ?? '—'}
+        </p>
       )}
     </Card>
   );

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useCompleteTutorialMutation } from '../api/authApi.js';
 import { markTutorialCompleted } from '../store/authSlice.js';
 import { TOUR_STEPS } from '../data/tourSteps.js';
+import { Button } from './ui/Button.jsx';
 
 const MOBILE_BREAKPOINT = 768; // matches Tailwind's `md:` used throughout AppLayout
 const CARD_WIDTH = 320;
@@ -47,7 +48,9 @@ function computeTooltipPos(rect) {
   const top = Math.max(GAP, Math.min(rect.top, viewportH - CARD_HEIGHT_ESTIMATE - GAP));
   const rightSideLeft = rect.right + GAP;
   const left =
-    rightSideLeft + CARD_WIDTH < viewportW ? rightSideLeft : Math.max(GAP, rect.left - GAP - CARD_WIDTH);
+    rightSideLeft + CARD_WIDTH < viewportW
+      ? rightSideLeft
+      : Math.max(GAP, rect.left - GAP - CARD_WIDTH);
   return { top, left };
 }
 
@@ -175,7 +178,7 @@ export function GuidedTour() {
         }`}
         style={rect && tooltipPos ? { top: tooltipPos.top, left: tooltipPos.left } : undefined}
       >
-        <p className="text-[11px] font-bold uppercase tracking-wide text-primary">
+        <p className="text-xs font-semibold text-primary">
           Step {stepIndex + 1} of {TOUR_STEPS.length}
         </p>
         <h2 className="mt-1 text-base font-bold text-text">{step.title}</h2>
@@ -184,27 +187,19 @@ export function GuidedTour() {
           <button
             type="button"
             onClick={finishTour}
-            className="text-xs font-bold text-text-muted hover:text-text"
+            className="text-xs font-semibold text-text-muted hover:text-text"
           >
             Skip tour
           </button>
           <div className="flex gap-2">
             {stepIndex > 0 && (
-              <button
-                type="button"
-                onClick={back}
-                className="rounded-md border border-border px-3 py-1.5 text-xs font-bold text-text hover:bg-surface"
-              >
+              <Button size="sm" onClick={back}>
                 Back
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
-              onClick={next}
-              className="rounded-md bg-gradient-action px-3 py-1.5 text-xs font-bold text-white transition-transform duration-150 ease-brand hover:-translate-y-px"
-            >
+            <Button variant="primary" size="sm" onClick={next}>
               {isLast ? 'Finish' : 'Next'}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

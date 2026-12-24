@@ -37,10 +37,10 @@ export function OnboardingCard({ collapsed = false }) {
     <Link
       to="/app?view=getting-started"
       data-testid="onboarding-card"
-      className="block rounded-lg border border-border bg-surface-elevated p-3 transition-colors hover:border-text-muted/40"
+      className="block rounded-lg border border-border bg-surface-elevated p-3 transition-colors hover:border-control-border"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
           <Rocket className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           Getting started
         </p>
@@ -64,8 +64,11 @@ export function OnboardingCard({ collapsed = false }) {
         {data.creditsEarned < data.creditsAvailable && (
           <>
             {' '}
-            · <span className="font-semibold text-text">+{data.creditsAvailable - data.creditsEarned} credits</span> to
-            earn
+            ·{' '}
+            <span className="font-semibold text-text">
+              +{data.creditsAvailable - data.creditsEarned} credits
+            </span>{' '}
+            to earn
           </>
         )}
       </p>

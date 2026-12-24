@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCreateSequenceMutation } from '../api/sequencesApi.js';
+import { Button } from '../components/ui/Button.jsx';
 
 let stepKeySeq = 0;
 function withKey(step) {
@@ -10,16 +11,16 @@ function withKey(step) {
 export function SequenceBuilder() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
-  const [steps, setSteps] = useState([
-    withKey({ type: 'EMAIL', subject: '', body: '' }),
-  ]);
+  const [steps, setSteps] = useState([withKey({ type: 'EMAIL', subject: '', body: '' })]);
   const [error, setError] = useState(null);
   const [createSequence, { isLoading }] = useCreateSequenceMutation();
 
   function addStep(type) {
     setSteps((s) => [
       ...s,
-      withKey(type === 'EMAIL' ? { type: 'EMAIL', subject: '', body: '' } : { type: 'WAIT', waitDays: 3 }),
+      withKey(
+        type === 'EMAIL' ? { type: 'EMAIL', subject: '', body: '' } : { type: 'WAIT', waitDays: 3 },
+      ),
     ]);
   }
 
@@ -49,6 +50,7 @@ export function SequenceBuilder() {
     try {
       const payload = {
         name: name.trim(),
+        // eslint-disable-next-line no-unused-vars -- _key only exists for React's list rendering
         steps: steps.map(({ _key, ...step }) => step),
       };
       const result = await createSequence(payload).unwrap();
@@ -73,21 +75,24 @@ export function SequenceBuilder() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Q3 outbound — Marketing leaders"
-            className="h-10 rounded-md border border-border bg-surface-elevated px-3 text-sm text-text outline-none focus:border-focus"
+            className="h-10 rounded-md border border-control-border bg-surface-elevated px-3 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
           />
         </label>
 
         <div className="flex flex-col gap-3">
           {steps.map((step, i) => (
-            <div key={step._key} className="rounded-lg border border-border bg-surface-elevated p-4">
+            <div
+              key={step._key}
+              className="rounded-lg border border-border bg-surface-elevated p-4"
+            >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wide text-primary">
+                <span className="text-xs font-semibold text-primary">
                   Step {i + 1} &middot; {step.type === 'EMAIL' ? 'Email' : 'Wait'}
                 </span>
                 <button
                   type="button"
                   onClick={() => removeStep(step._key)}
-                  className="text-xs font-medium text-text-muted hover:text-red-600"
+                  className="text-xs font-medium text-text-muted hover:text-danger"
                 >
                   Remove
                 </button>
@@ -100,14 +105,14 @@ export function SequenceBuilder() {
                     value={step.subject}
                     onChange={(e) => updateStep(step._key, { subject: e.target.value })}
                     placeholder="Subject"
-                    className="h-9 rounded-md border border-border bg-surface-elevated px-3 text-sm text-text outline-none focus:border-focus"
+                    className="h-9 rounded-md border border-control-border bg-surface-elevated px-3 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
                   />
                   <textarea
                     value={step.body}
                     onChange={(e) => updateStep(step._key, { body: e.target.value })}
                     placeholder="Email body"
                     rows={3}
-                    className="rounded-md border border-border bg-surface-elevated px-3 py-2 text-sm text-text outline-none focus:border-focus"
+                    className="rounded-md border border-control-border bg-surface-elevated px-3 py-2 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
                   />
                 </div>
               ) : (
@@ -118,7 +123,7 @@ export function SequenceBuilder() {
                     min={1}
                     value={step.waitDays}
                     onChange={(e) => updateStep(step._key, { waitDays: Number(e.target.value) })}
-                    className="h-9 w-20 rounded-md border border-border bg-surface-elevated px-2 text-sm text-text outline-none focus:border-focus"
+                    className="h-9 w-20 rounded-md border border-control-border bg-surface-elevated px-2 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
                   />
                   days before the next step
                 </label>
@@ -144,15 +149,11 @@ export function SequenceBuilder() {
           </button>
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="mt-2 w-fit rounded-md bg-gradient-action px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(148,0,222,0.24)] transition-transform duration-150 ease-brand hover:-translate-y-px disabled:opacity-50"
-        >
+        <Button type="submit" variant="hero" size="lg" disabled={isLoading} className="mt-2 w-fit">
           {isLoading ? 'Creating…' : 'Create sequence'}
-        </button>
+        </Button>
       </form>
     </div>
   );

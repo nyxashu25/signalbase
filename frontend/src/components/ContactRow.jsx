@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, Copy, Check, BadgeCheck, Phone } from 'lucide-react';
+import { Mail, Copy, Check, BadgeCheck } from 'lucide-react';
 import { AddToListButton } from './AddToListButton.jsx';
 import { LinkedInIcon } from './LinkedInIcon.jsx';
 import { useGetCreditCostsQuery } from '../api/billingApi.js';
@@ -75,7 +75,7 @@ export function ContactRow({
             checked={selected}
             onChange={(e) => onSelectChange?.(contact.id, e.target.checked)}
             aria-label={`Select ${fullName}`}
-            className="h-4 w-4 rounded-sm border-border text-primary focus:ring-focus"
+            className="h-4 w-4 rounded-sm border-control-border text-primary focus:ring-focus"
           />
         </td>
       )}
@@ -107,7 +107,7 @@ export function ContactRow({
               <LinkedInIcon className="h-5 w-5" />
             </a>
           ) : (
-            <span className="text-sm text-text-muted/50">—</span>
+            <span className="text-sm text-text-muted">—</span>
           )}
         </td>
       )}
@@ -134,7 +134,7 @@ export function ContactRow({
             <span className="text-text">{contact.email}</span>
             {contact.emailVerified && (
               <Tooltip content="Verified deliverable">
-                <BadgeCheck className="h-4 w-4 shrink-0 text-emerald-500" aria-label="Verified" />
+                <BadgeCheck className="h-4 w-4 shrink-0 text-success" aria-label="Verified" />
               </Tooltip>
             )}
             <Tooltip content={copied === 'email' ? 'Copied' : 'Copy email'}>
@@ -142,10 +142,10 @@ export function ContactRow({
                 type="button"
                 onClick={() => copy('email', contact.email)}
                 aria-label="Copy email"
-                className="rounded-sm p-0.5 text-text-muted hover:text-text"
+                className="-m-[3px] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-text-muted hover:text-text"
               >
                 {copied === 'email' ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
@@ -155,15 +155,18 @@ export function ContactRow({
         ) : contact.email ? (
           <span className="font-mono text-xs text-text-muted">{contact.email}</span>
         ) : (
-          <span className="text-text-muted/70">Not found yet</span>
+          <span className="text-text-muted">Not found yet</span>
         )}
-        {status === 'error' && <div className="mt-1 text-xs text-red-600">{error}</div>}
+        {status === 'error' && <div className="mt-1 text-xs text-danger">{error}</div>}
       </td>
       {show('phone') && (
         <td className="whitespace-nowrap px-4 py-3 text-sm">
           {contact.revealed && contact.phone ? (
             <span className="flex items-center gap-1.5">
-              <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="text-text hover:underline">
+              <a
+                href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                className="text-text hover:underline"
+              >
                 {contact.phone}
               </a>
               <Tooltip content={copied === 'phone' ? 'Copied' : 'Copy phone'}>
@@ -171,10 +174,10 @@ export function ContactRow({
                   type="button"
                   onClick={() => copy('phone', contact.phone)}
                   aria-label="Copy phone"
-                  className="rounded-sm p-0.5 text-text-muted hover:text-text"
+                  className="-m-[3px] inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-text-muted hover:text-text"
                 >
                   {copied === 'phone' ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
@@ -186,7 +189,7 @@ export function ContactRow({
               {contact.phone}
             </span>
           ) : (
-            <span className="text-text-muted/50">—</span>
+            <span className="text-text-muted">—</span>
           )}
         </td>
       )}
@@ -205,7 +208,7 @@ export function ContactRow({
               >
                 {status === 'revealing' ? 'Revealing…' : 'Access email'}
                 {costs?.REVEAL !== undefined && status !== 'revealing' && (
-                  <span className="ml-0.5 rounded-sm bg-white/20 px-1 text-[10px] font-bold tabular-nums">
+                  <span className="ml-0.5 rounded-sm bg-on-primary/15 px-1 text-[11px] font-bold tabular-nums">
                     {costs.REVEAL} cr
                   </span>
                 )}

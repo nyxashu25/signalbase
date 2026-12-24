@@ -131,7 +131,7 @@ export function AdminSettings() {
           <button
             type="submit"
             disabled={saving}
-            className="mt-2 w-fit rounded-md bg-gradient-action px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="mt-2 w-fit rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save'}
           </button>
@@ -177,7 +177,7 @@ export function AdminSettings() {
           <button
             type="submit"
             disabled={sending}
-            className="mt-2 w-fit rounded-md bg-gradient-action px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="mt-2 w-fit rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
           >
             {sending ? 'Sending…' : 'Send to all users'}
           </button>

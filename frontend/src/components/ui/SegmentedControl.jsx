@@ -25,12 +25,12 @@ export function SegmentedControl({ options, value, onChange, size = 'sm', classN
               'rounded-sm font-semibold transition-colors',
               size === 'sm' ? 'h-7 px-3 text-xs' : 'h-8 px-3.5 text-sm',
               active
-                ? 'bg-surface-elevated text-text shadow-sm'
+                ? 'bg-surface-elevated text-text ring-1 ring-inset ring-control-border'
                 : 'text-text-muted hover:text-text',
             )}
           >
             {opt.label}
-            {opt.hint && <span className="ml-1 font-medium opacity-70">{opt.hint}</span>}
+            {opt.hint && <span className="ml-1 font-medium text-text-muted">{opt.hint}</span>}
           </button>
         );
       })}

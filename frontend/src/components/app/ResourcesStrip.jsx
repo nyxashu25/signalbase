@@ -32,7 +32,7 @@ export function ResourcesStrip({ className }) {
         <Link
           key={to}
           to={to}
-          className="group flex gap-3 rounded-lg border border-border bg-surface-elevated p-4 transition-colors hover:border-text-muted/40 hover:bg-surface-hover"
+          className="group flex gap-3 rounded-lg border border-border bg-surface-elevated p-4 transition-colors hover:border-control-border hover:bg-surface-hover"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
             <Icon className="h-4 w-4" aria-hidden="true" />
@@ -41,7 +41,7 @@ export function ResourcesStrip({ className }) {
             <span className="flex items-center gap-1 text-sm font-bold text-text">
               {title}
               <ArrowUpRight
-                className="h-3.5 w-3.5 text-text-muted/60 opacity-0 transition-opacity group-hover:opacity-100"
+                className="h-3.5 w-3.5 text-text-muted opacity-0 transition-opacity group-hover:opacity-100"
                 aria-hidden="true"
               />
             </span>

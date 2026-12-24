@@ -78,14 +78,14 @@ export function NotificationBell() {
           {hasUnread && (
             <span
               aria-hidden="true"
-              className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-surface-elevated"
+              className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger ring-2 ring-surface-elevated"
             />
           )}
         </button>
       </Tooltip>
 
       {open && (
-        <div className="dp-pop-in absolute right-0 top-11 z-30 w-80 overflow-hidden rounded-lg border border-border bg-surface-elevated shadow-dp-md">
+        <div className="dp-pop-in fixed inset-x-3 top-[52px] z-30 overflow-hidden rounded-lg border border-border bg-surface-elevated shadow-dp-md sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-80">
           <div className="flex items-center justify-between border-b border-border px-3.5 py-2.5">
             <p className="text-sm font-bold text-text">Notifications</p>
             {count > 0 && (

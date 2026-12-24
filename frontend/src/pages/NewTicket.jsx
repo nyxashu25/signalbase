@@ -49,9 +49,9 @@ export function NewTicket() {
     }
   }
 
-  const labelClass = 'text-[11px] font-bold uppercase tracking-wide text-text-muted';
+  const labelClass = 'text-xs font-semibold text-text-muted';
   const fieldClass =
-    'rounded-md border bg-surface-elevated px-3 py-2 text-sm text-text focus:outline-none focus:ring-2 focus:ring-focus/25';
+    'rounded-md border bg-surface-elevated px-3 py-2 text-sm text-text focus:outline-none focus:ring-1 focus:ring-focus';
 
   return (
     <div className="max-w-2xl">
@@ -83,7 +83,7 @@ export function NewTicket() {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required
-              className={`${fieldClass} border-border focus:border-focus`}
+              className={`${fieldClass} border-control-border focus:border-focus`}
             >
               <option value="" disabled>
                 Select a subject…
@@ -102,7 +102,7 @@ export function NewTicket() {
                 Describe your {type === 'SUPPORT' ? 'issue' : 'request'}
               </span>
               <span
-                className={`text-xs tabular-nums ${overLimit ? 'text-red-600' : 'text-text-muted'}`}
+                className={`text-xs tabular-nums ${overLimit ? 'text-danger' : 'text-text-muted'}`}
               >
                 {wordCount}/{maxWords} words
               </span>
@@ -114,11 +114,11 @@ export function NewTicket() {
               rows={6}
               placeholder="A few sentences is plenty — we'll follow up here with any questions."
               className={`${fieldClass} ${
-                overLimit ? 'border-red-500' : 'border-border focus:border-focus'
+                overLimit ? 'border-danger' : 'border-control-border focus:border-focus'
               }`}
             />
             {overLimit && (
-              <span className="text-xs text-red-600">
+              <span className="text-xs text-danger">
                 Please trim this to {maxWords} words or fewer.
               </span>
             )}

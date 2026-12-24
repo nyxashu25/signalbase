@@ -11,12 +11,13 @@ import {
 } from '../api/sequencesApi.js';
 import { useListListsQuery, useGetListQuery } from '../api/listsApi.js';
 import { useGetCreditCostsQuery } from '../api/billingApi.js';
+import { Button } from '../components/ui/Button.jsx';
 
 const ENROLLMENT_STATUS_STYLES = {
-  ACTIVE: 'bg-emerald-500/15 text-emerald-600',
-  PAUSED: 'bg-amber-500/15 text-amber-600',
-  COMPLETED: 'bg-primary/15 text-primary',
-  UNENROLLED: 'bg-surface text-text-muted',
+  ACTIVE: 'bg-success/10 text-success',
+  PAUSED: 'bg-warning/10 text-warning',
+  COMPLETED: 'bg-primary/10 text-primary',
+  UNENROLLED: 'bg-surface-sunken text-text-muted',
 };
 
 export function SequenceDetail() {
@@ -42,14 +43,13 @@ export function SequenceDetail() {
           </p>
         </div>
         {sequence.status === 'DRAFT' && (
-          <button
-            type="button"
+          <Button
+            variant="hero"
             disabled={activating}
             onClick={() => activateSequence(sequence.id)}
-            className="rounded-md bg-gradient-action px-4 py-2 text-sm font-bold text-white shadow-[0_10px_24px_rgba(148,0,222,0.24)] disabled:opacity-50"
           >
             {activating ? 'Activating…' : 'Activate'}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -59,11 +59,11 @@ export function SequenceDetail() {
 
       {sequence.status === 'ACTIVE' && <EnrollFromList sequenceId={sequence.id} />}
 
-      <h2 className="mt-8 text-sm font-bold uppercase tracking-wide text-text-muted">Enrollments</h2>
+      <h2 className="mt-8 text-sm font-semibold text-text-muted">Enrollments</h2>
       <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-surface-elevated">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-text-muted">
+            <tr className="border-b border-border text-left text-xs font-semibold text-text-muted">
               <th className="px-4 py-3">Contact</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Step</th>
@@ -97,7 +97,7 @@ function StepTimeline({ steps }) {
         {steps.map((step, i) => (
           <div key={step.id} className="flex gap-3">
             <div className="flex flex-col items-center">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-action text-xs font-bold text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
                 {i + 1}
               </span>
               {i < steps.length - 1 && <span className="my-1 h-8 w-px bg-border" />}
@@ -126,7 +126,7 @@ function formatPct(rate) {
 function StatCard({ label, value }) {
   return (
     <div className="rounded-lg border border-border bg-surface-elevated px-4 py-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>
+      <p className="text-xs font-semibold text-text-muted">{label}</p>
       <p className="mt-1 text-lg font-semibold tabular-nums text-text">{value}</p>
     </div>
   );
@@ -148,7 +148,7 @@ function SequenceAnalytics({ sequenceId }) {
 
   return (
     <div className="mt-6">
-      <h2 className="text-sm font-bold uppercase tracking-wide text-text-muted">Analytics</h2>
+      <h2 className="text-sm font-semibold text-text-muted">Analytics</h2>
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="Sent" value={totals.SENT} />
@@ -168,7 +168,7 @@ function SequenceAnalytics({ sequenceId }) {
         <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-surface-elevated">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-text-muted">
+              <tr className="border-b border-border text-left text-xs font-semibold text-text-muted">
                 <th className="px-4 py-3">Step</th>
                 <th className="px-4 py-3">Sent</th>
                 <th className="px-4 py-3">Opened</th>
@@ -246,7 +246,7 @@ function EnrollFromList({ sequenceId }) {
       <select
         value={selectedListId}
         onChange={(e) => setSelectedListId(e.target.value)}
-        className="h-9 rounded-md border border-border bg-surface-elevated px-2.5 text-sm text-text outline-none focus:border-focus"
+        className="h-9 rounded-md border border-control-border bg-surface-elevated px-2.5 text-sm text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus"
       >
         <option value="">Choose a list…</option>
         {contactLists.map((l) => (
@@ -255,15 +255,14 @@ function EnrollFromList({ sequenceId }) {
           </option>
         ))}
       </select>
-      <button
-        type="button"
+      <Button
+        variant="primary"
         disabled={!selectedListId || enrolling}
         onClick={handleEnrollList}
         title={costs ? `Spends ${costs.SEQUENCE_ENROLLMENT} credits per contact` : undefined}
-        className="rounded-md bg-gradient-action px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
       >
         {enrolling ? 'Enrolling…' : 'Enroll all'}
-      </button>
+      </Button>
       {feedback && <span className="text-xs text-text-muted">{feedback}</span>}
     </div>
   );
@@ -289,7 +288,9 @@ function EnrollmentRow({ sequenceId, enrollment }) {
           {enrollment.status}
         </span>
       </td>
-      <td className="px-4 py-3 text-sm tabular-nums text-text-muted">{enrollment.currentStepIndex + 1}</td>
+      <td className="px-4 py-3 text-sm tabular-nums text-text-muted">
+        {enrollment.currentStepIndex + 1}
+      </td>
       <td className="px-4 py-3 text-right">
         {enrollment.status === 'ACTIVE' && (
           <div className="flex justify-end gap-3">
@@ -303,7 +304,7 @@ function EnrollmentRow({ sequenceId, enrollment }) {
             <button
               type="button"
               onClick={() => unenroll({ sequenceId, enrollmentId: enrollment.id })}
-              className="text-xs font-medium text-text-muted hover:text-red-600"
+              className="text-xs font-medium text-text-muted hover:text-danger"
             >
               Unenroll
             </button>
@@ -321,7 +322,7 @@ function EnrollmentRow({ sequenceId, enrollment }) {
             <button
               type="button"
               onClick={() => unenroll({ sequenceId, enrollmentId: enrollment.id })}
-              className="text-xs font-medium text-text-muted hover:text-red-600"
+              className="text-xs font-medium text-text-muted hover:text-danger"
             >
               Unenroll
             </button>

@@ -28,7 +28,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
         onChange={onChange}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-9 w-full min-w-[200px] rounded-md border border-border bg-surface-elevated pl-8 pr-8 text-sm text-text placeholder:text-text-muted/70 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/25 [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-9 w-full min-w-[200px] rounded-md border border-control-border bg-surface-elevated pl-8 pr-8 text-sm text-text placeholder:text-text-muted focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus [&::-webkit-search-cancel-button]:appearance-none"
         {...rest}
       />
       {value && (

@@ -12,8 +12,8 @@ const creditCostsRoute = {
 };
 
 beforeEach(() => {
-  global.URL.createObjectURL = () => 'blob:mock';
-  global.URL.revokeObjectURL = () => {};
+  globalThis.URL.createObjectURL = () => 'blob:mock';
+  globalThis.URL.revokeObjectURL = () => {};
 });
 
 describe('ExportCsvButton', () => {

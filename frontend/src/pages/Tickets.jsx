@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LifeBuoy, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useListTicketsQuery } from '../api/ticketsApi.js';
 import { Pagination } from '../components/Pagination.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';

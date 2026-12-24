@@ -3,9 +3,9 @@ import { cn } from './cn.js';
 
 // The one text-input look inside /app (settings forms, list/sequence
 // builders). `hint` is helper copy under the field; `error` replaces it in
-// red and marks the input invalid.
+// the danger color and marks the input invalid.
 export const inputClass =
-  'h-9 w-full rounded-md border border-border bg-surface-elevated px-3 text-sm text-text outline-none placeholder:text-text-muted/60 focus:border-focus focus:ring-2 focus:ring-focus/25 disabled:cursor-not-allowed disabled:opacity-60';
+  'h-9 w-full rounded-md border border-control-border bg-surface-elevated px-3 text-sm text-text outline-none placeholder:text-text-muted focus:border-focus focus:ring-1 focus:ring-focus disabled:cursor-not-allowed disabled:opacity-60';
 
 export const FormField = forwardRef(function FormField(
   { label, hint, error, id, className, children, ...inputProps },
@@ -26,12 +26,12 @@ export const FormField = forwardRef(function FormField(
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={cn(inputClass, error && 'border-red-500/60 focus:border-red-500 focus:ring-red-500/20')}
+          className={cn(inputClass, error && 'border-danger')}
           {...inputProps}
         />
       )}
       {error ? (
-        <p id={`${inputId}-error`} className="text-xs text-red-600 dark:text-red-400">
+        <p id={`${inputId}-error`} className="text-xs text-danger">
           {error}
         </p>
       ) : (
@@ -70,15 +70,15 @@ export function Switch({ checked, onChange, disabled = false, label }) {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50',
-        checked ? 'border-primary bg-primary' : 'border-border bg-surface-sunken',
+        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-elevated disabled:opacity-50',
+        checked ? 'border-primary bg-primary' : 'border-control-border bg-surface-sunken',
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
-          checked ? 'translate-x-6' : 'translate-x-1',
+          'inline-block h-4 w-4 transform rounded-full transition-transform',
+          checked ? 'translate-x-6 bg-on-primary' : 'translate-x-1 bg-control-border',
         )}
       />
     </button>

@@ -12,7 +12,7 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
   const selectClass =
-    'h-8 appearance-none rounded-md border border-border bg-surface-elevated px-2 text-xs font-semibold text-text outline-none focus:border-focus focus:ring-2 focus:ring-focus/25';
+    'h-8 appearance-none rounded-md border border-control-border bg-surface-elevated px-2 text-xs font-semibold text-text outline-none focus:border-focus focus:ring-1 focus:ring-focus';
   const navBtn =
     'flex h-8 w-8 items-center justify-center rounded-md border border-border text-text-muted hover:bg-surface-hover hover:text-text disabled:pointer-events-none disabled:opacity-40';
 

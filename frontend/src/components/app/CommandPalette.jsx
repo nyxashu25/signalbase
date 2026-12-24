@@ -23,7 +23,12 @@ import { useListSequencesQuery } from '../../api/sequencesApi.js';
 import { LetterAvatar } from '../ui/LetterAvatar.jsx';
 
 const PAGES = [
-  { label: 'Home', to: '/app', icon: LayoutDashboard, keywords: 'dashboard overview getting started' },
+  {
+    label: 'Home',
+    to: '/app',
+    icon: LayoutDashboard,
+    keywords: 'dashboard overview getting started',
+  },
   { label: 'People', to: '/app/people', icon: Users, keywords: 'contacts search find' },
   { label: 'Companies', to: '/app/companies', icon: Building2, keywords: 'accounts search' },
   { label: 'Lists', to: '/app/lists', icon: ListChecks, keywords: 'saved' },
@@ -31,11 +36,36 @@ const PAGES = [
   { label: 'Billing', to: '/app/billing', icon: CreditCard, keywords: 'plan credits invoices' },
   { label: 'Tickets', to: '/app/tickets', icon: LifeBuoy, keywords: 'support help' },
   { label: 'Settings', to: '/app/settings', icon: Settings, keywords: 'account preferences' },
-  { label: 'Profile settings', to: '/app/settings/profile', icon: UserCircle, keywords: 'name account' },
-  { label: 'Workspace settings', to: '/app/settings/workspace', icon: Settings, keywords: 'rename plan' },
-  { label: 'Users & teams', to: '/app/settings/members', icon: Users, keywords: 'seats invite members' },
-  { label: 'Security settings', to: '/app/settings/security', icon: Settings, keywords: 'password google' },
-  { label: 'Notification settings', to: '/app/settings/notifications', icon: Settings, keywords: 'email opt out' },
+  {
+    label: 'Profile settings',
+    to: '/app/settings/profile',
+    icon: UserCircle,
+    keywords: 'name account',
+  },
+  {
+    label: 'Workspace settings',
+    to: '/app/settings/workspace',
+    icon: Settings,
+    keywords: 'rename plan',
+  },
+  {
+    label: 'Users & teams',
+    to: '/app/settings/members',
+    icon: Users,
+    keywords: 'seats invite members',
+  },
+  {
+    label: 'Security settings',
+    to: '/app/settings/security',
+    icon: Settings,
+    keywords: 'password google',
+  },
+  {
+    label: 'Notification settings',
+    to: '/app/settings/notifications',
+    icon: Settings,
+    keywords: 'email opt out',
+  },
   { label: 'Help', to: '/app/help', icon: BookOpen, keywords: 'docs guide how credits work faq' },
 ];
 
@@ -110,7 +140,7 @@ export function CommandPalette({ open, onOpenChange }) {
       onOpenChange={onOpenChange}
       label="Command palette"
       shouldFilter
-      overlayClassName="fixed inset-0 z-[70] bg-black/40 backdrop-blur-[2px]"
+      overlayClassName="fixed inset-0 z-[70] bg-black/40"
       contentClassName="dp-pop-in fixed left-1/2 top-[12vh] z-[71] w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-surface-elevated shadow-dp-md"
     >
       <div className="flex items-center gap-2 border-b border-border px-3">
@@ -119,13 +149,13 @@ export function CommandPalette({ open, onOpenChange }) {
           value={query}
           onValueChange={setQuery}
           placeholder="Search people, companies, lists… or jump to a page"
-          className="h-12 w-full bg-transparent text-sm text-text outline-none placeholder:text-text-muted/70"
+          className="h-12 w-full bg-transparent text-sm text-text outline-none placeholder:text-text-muted"
         />
-        <kbd className="hidden rounded-sm border border-border px-1.5 py-0.5 text-[10px] font-semibold text-text-muted sm:inline">
+        <kbd className="hidden rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-semibold text-text-muted sm:inline">
           esc
         </kbd>
       </div>
-      <Command.List className="max-h-[min(420px,60vh)] overflow-y-auto p-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-text-muted">
+      <Command.List className="max-h-[min(420px,60vh)] overflow-y-auto p-1.5 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-text-muted">
         <Command.Empty className="px-3 py-8 text-center text-sm text-text-muted">
           {searching ? 'No matches.' : 'Type to search, or pick a page below.'}
         </Command.Empty>
@@ -202,7 +232,7 @@ export function CommandPalette({ open, onOpenChange }) {
             <Item key={p.to} value={`page ${p.label} ${p.keywords}`} onSelect={() => go(p.to)}>
               <p.icon className="h-4 w-4 text-text-muted" aria-hidden="true" />
               <span className="flex-1">{p.label}</span>
-              <ArrowRight className="h-3.5 w-3.5 text-text-muted/60" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-text-muted" aria-hidden="true" />
             </Item>
           ))}
         </Command.Group>
@@ -238,11 +268,13 @@ export function CommandPaletteTrigger({ onClick, className = '' }) {
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-9 w-full max-w-md items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm text-text-muted transition-colors hover:border-text-muted/40 hover:bg-surface-hover ${className}`}
+      className={`flex h-9 w-9 max-w-md items-center justify-center gap-2 rounded-md border border-control-border bg-surface text-sm sm:w-full sm:px-3 text-text-muted transition-colors hover:bg-surface-hover ${className}`}
     >
       <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span className="flex-1 truncate text-left">Search or jump to…</span>
-      <kbd className="hidden shrink-0 rounded-sm border border-border bg-surface-elevated px-1.5 py-0.5 text-[10px] font-semibold text-text-muted sm:inline">
+      <span className="sr-only sm:not-sr-only sm:flex-1 sm:truncate sm:text-left">
+        Search or jump to…
+      </span>
+      <kbd className="hidden shrink-0 rounded-sm border border-border bg-surface-elevated px-1.5 py-0.5 text-[11px] font-semibold text-text-muted sm:inline">
         {PALETTE_SHORTCUT_LABEL}
       </kbd>
     </button>

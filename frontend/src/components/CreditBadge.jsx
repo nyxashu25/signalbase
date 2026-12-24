@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Coins } from 'lucide-react';
+import { Coins, TriangleAlert } from 'lucide-react';
 import { useGetBillingSummaryQuery } from '../api/billingApi.js';
 import { Tooltip } from './ui/Tooltip.jsx';
 
@@ -15,6 +15,7 @@ export function CreditBadge() {
     pollingInterval: POLL_INTERVAL_MS,
   });
   const low = summary && summary.balance <= 10;
+  const Icon = low ? TriangleAlert : Coins;
 
   return (
     <Tooltip content="Credit balance — go to Billing">
@@ -23,13 +24,15 @@ export function CreditBadge() {
         aria-label="Credit balance — go to Billing"
         className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold transition-colors ${
           low
-            ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 hover:bg-amber-500/15 dark:text-amber-400'
-            : 'border-border bg-surface-elevated text-text hover:border-text-muted/40 hover:bg-surface-hover'
+            ? 'border-warning/50 bg-warning/10 text-warning hover:bg-warning/15'
+            : 'border-border bg-surface-elevated text-text hover:border-control-border hover:bg-surface-hover'
         }`}
       >
-        <Coins className={`h-3.5 w-3.5 ${low ? '' : 'text-primary'}`} aria-hidden="true" />
+        <Icon className={`h-3.5 w-3.5 ${low ? '' : 'text-primary'}`} aria-hidden="true" />
         <span className="tabular-nums">{summary?.balance ?? '—'}</span>
-        <span className="font-semibold text-text-muted">credits</span>
+        <span className={`hidden font-semibold lg:inline ${low ? '' : 'text-text-muted'}`}>
+          credits
+        </span>
       </Link>
     </Tooltip>
   );

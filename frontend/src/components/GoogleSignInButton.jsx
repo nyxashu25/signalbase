@@ -63,12 +63,15 @@ export function GoogleSignInButton({ mode, onCredential, onError }) {
       type: 'standard',
       theme: 'outline',
       size: 'large',
-      width: 320,
+      // Google draws a fixed-width button; on phones the card is narrower than 320px.
+      width: Math.min(320, containerRef.current.clientWidth || 320),
       text: mode === 'register' ? 'signup_with' : 'signin_with',
     });
   }, [ready, mode]);
 
   if (!CLIENT_ID) return null;
 
-  return <div ref={containerRef} className="flex justify-center" />;
+  // Google's iframe is light-only; a different color-scheme around it would
+  // make the browser paint an opaque white box behind the button.
+  return <div ref={containerRef} className="flex justify-center [color-scheme:light]" />;
 }

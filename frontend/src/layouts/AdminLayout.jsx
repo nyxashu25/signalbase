@@ -26,7 +26,9 @@ export function AdminLayout() {
   const { unansweredCount } = useTicketNotifications();
   // Same live-poll cadence as ticket notifications — the queues fill from
   // extension traffic, not admin actions, so they must refresh on their own.
-  const { data: sourcingCounts } = useGetSourcingCountsQuery(undefined, { pollingInterval: 60_000 });
+  const { data: sourcingCounts } = useGetSourcingCountsQuery(undefined, {
+    pollingInterval: 60_000,
+  });
   const [notifyPermission, setNotifyPermission] = useState(
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported',
   );
@@ -41,7 +43,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="flex h-screen bg-ink-950 text-white">
+    <div data-theme="dark" className="flex h-screen bg-ink-950 text-white">
       {navOpen && (
         <button
           type="button"
@@ -69,13 +71,13 @@ export function AdminLayout() {
               onClick={() => setNavOpen(false)}
               className={({ isActive }) =>
                 `flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ease-brand ${
-                  isActive ? 'bg-gradient-action text-white' : 'text-ink-300 hover:bg-white/5'
+                  isActive ? 'bg-primary text-on-primary' : 'text-ink-300 hover:bg-white/5'
                 }`
               }
             >
               <span>{item.label}</span>
               {item.badge && (sourcingCounts?.[item.badge] ?? 0) > 0 && (
-                <span className="rounded-full bg-mauve-magic/30 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-mauve-magic/30 px-1.5 py-0.5 text-[10px] font-bold">
                   {sourcingCounts[item.badge]}
                 </span>
               )}
@@ -88,7 +90,7 @@ export function AdminLayout() {
             onClick={() => setNavOpen(false)}
             className={({ isActive }) =>
               `flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ease-brand ${
-                isActive ? 'bg-gradient-action text-white' : 'text-ink-300 hover:bg-white/5'
+                isActive ? 'bg-primary text-on-primary' : 'text-ink-300 hover:bg-white/5'
               }`
             }
           >

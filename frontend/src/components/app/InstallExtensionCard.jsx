@@ -79,7 +79,7 @@ export function InstallExtensionCard() {
                 On the store page, click <strong className="text-text">Add to Chrome</strong>, then
                 confirm.
               </Step>
-              <Step n={3}>Come back to this tab — we'll detect it automatically.</Step>
+              <Step n={3}>Come back to this tab — we&apos;ll detect it automatically.</Step>
             </ol>
 
             <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5">
@@ -93,7 +93,11 @@ export function InstallExtensionCard() {
             </div>
             <p className="text-xs text-text-muted">
               Not on Chrome, or installing manually?{' '}
-              <a className="font-semibold text-primary hover:underline" href={EXTENSION_DOWNLOAD_URL} download>
+              <a
+                className="font-semibold text-primary hover:underline"
+                href={EXTENSION_DOWNLOAD_URL}
+                download
+              >
                 Download the .zip
               </a>{' '}
               and load it unpacked from <code className="font-mono">chrome://extensions</code>.
@@ -108,13 +112,15 @@ export function InstallExtensionCard() {
 function InstalledState({ version, onDone }) {
   return (
     <div className="flex flex-col items-center gap-3 py-2 text-center">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500">
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-success/10 text-success">
         <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
       </span>
       <div>
-        <p className="text-sm font-bold text-text">Extension connected{version ? ` — v${version}` : ''}</p>
+        <p className="text-sm font-bold text-text">
+          Extension connected{version ? ` — v${version}` : ''}
+        </p>
         <p className="mt-1 text-sm text-text-muted">
-          Next, create an API key so the extension can act as you and spend this workspace's
+          Next, create an API key so the extension can act as you and spend this workspace&apos;s
           credits.
         </p>
       </div>

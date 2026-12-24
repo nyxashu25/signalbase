@@ -8,10 +8,9 @@ import {
   useResendVerificationMutation,
 } from '../api/authApi.js';
 import { setSession } from '../store/authSlice.js';
-import { Logo } from '../components/Logo.jsx';
+import { AuthError, AuthField, AuthScreen, authLinkClass } from '../components/AuthScreen.jsx';
 import { GoogleSignInButton } from '../components/GoogleSignInButton.jsx';
-import { MarketingNav } from '../components/marketing/MarketingNav.jsx';
-import { MarketingFooter } from '../components/marketing/MarketingFooter.jsx';
+import { Button } from '../components/ui/Button.jsx';
 
 export function Login() {
   // Marketing "Start free" CTAs link here with ?mode=register so they land
@@ -74,131 +73,100 @@ export function Login() {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   }
 
+  if (pendingEmail) {
+    return (
+      <AuthScreen title="Check your email to confirm your account">
+        <p className="mt-3 text-[15px] leading-relaxed text-text-muted">
+          We sent a confirm link to{' '}
+          <strong className="break-words font-semibold text-text">{pendingEmail}</strong>. Click it
+          to activate your workspace and sign in.
+        </p>
+        <button
+          type="button"
+          disabled={resendState.isLoading}
+          className={`${authLinkClass} mt-3`}
+          onClick={() => resendVerification({ email: pendingEmail })}
+        >
+          {resendState.isSuccess
+            ? 'Sent — check your inbox'
+            : resendState.isLoading
+              ? 'Sending…'
+              : "Didn't get it? Resend the email"}
+        </button>
+      </AuthScreen>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
-      <MarketingNav />
-      <div className="flex flex-1 items-center justify-center px-6 py-16">
-        <div className="w-full max-w-sm rounded-xl border border-border bg-surface-elevated p-7 shadow-dp">
-          <Logo className="h-9" />
+    <AuthScreen title={mode === 'login' ? 'Sign in to your workspace' : 'Create a new workspace'}>
+      <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
+        {mode === 'register' && (
+          <AuthField label="Your name" value={form.name} onChange={update('name')} required />
+        )}
+        <AuthField
+          label="Email"
+          type="email"
+          value={form.email}
+          onChange={update('email')}
+          required
+        />
+        <AuthField
+          label="Password"
+          type="password"
+          value={form.password}
+          onChange={update('password')}
+          required
+        />
+        {mode === 'login' && (
+          <Link to="/forgot-password" className={`${authLinkClass} -my-3 self-end`}>
+            Forgot password?
+          </Link>
+        )}
 
-          {pendingEmail ? (
-            <>
-              <p className="mt-3 text-sm text-text-muted">Check your email to confirm your account</p>
-              <p className="mt-4 text-sm leading-relaxed text-text-muted">
-                We sent a confirm link to <strong className="text-text">{pendingEmail}</strong>.
-                Click it to activate your workspace and sign in.
-              </p>
-              <button
-                type="button"
-                disabled={resendState.isLoading}
-                className="mt-5 text-sm font-medium text-primary hover:underline disabled:opacity-50"
-                onClick={() => resendVerification({ email: pendingEmail })}
-              >
-                {resendState.isSuccess
-                  ? "Sent — check your inbox"
-                  : resendState.isLoading
-                    ? 'Sending…'
-                    : "Didn't get it? Resend the email"}
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="mt-3 text-sm text-text-muted">
-                {mode === 'login' ? 'Sign in to your workspace' : 'Create a new workspace'}
-              </p>
+        {error && <AuthError>{error}</AuthError>}
+        {needsVerification && (
+          <button
+            type="button"
+            disabled={resendState.isLoading}
+            className={`${authLinkClass} -my-2 self-start`}
+            onClick={() => resendVerification({ email: form.email })}
+          >
+            {resendState.isSuccess
+              ? 'Sent — check your inbox'
+              : resendState.isLoading
+                ? 'Sending…'
+                : 'Resend verification email'}
+          </button>
+        )}
 
-              <form className="mt-5 flex flex-col gap-3" onSubmit={handleSubmit}>
-                {mode === 'register' && (
-                  <Field label="Your name" value={form.name} onChange={update('name')} required />
-                )}
-                <Field
-                  label="Email"
-                  type="email"
-                  value={form.email}
-                  onChange={update('email')}
-                  required
-                />
-                <Field
-                  label="Password"
-                  type="password"
-                  value={form.password}
-                  onChange={update('password')}
-                  required
-                />
-                {mode === 'login' && (
-                  <Link
-                    to="/forgot-password"
-                    className="-mt-1 self-end text-xs font-medium text-text-muted hover:text-primary hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
-                )}
+        <Button type="submit" variant="hero" size="xl" disabled={isLoading} className="mt-1 w-full">
+          {isLoading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create workspace'}
+        </Button>
+      </form>
 
-                {error && <p className="text-sm text-red-600">{error}</p>}
-                {needsVerification && (
-                  <button
-                    type="button"
-                    disabled={resendState.isLoading}
-                    className="-mt-1 self-start text-sm font-medium text-primary hover:underline disabled:opacity-50"
-                    onClick={() => resendVerification({ email: form.email })}
-                  >
-                    {resendState.isSuccess
-                      ? "Sent — check your inbox"
-                      : resendState.isLoading
-                        ? 'Sending…'
-                        : 'Resend verification email'}
-                  </button>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className="mt-2 rounded-md bg-gradient-action px-4 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(148,0,222,0.24)] transition-transform duration-150 ease-brand hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {isLoading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create workspace'}
-                </button>
-              </form>
-
-              <div className="mt-5 flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-text-muted">
-                <span className="h-px flex-1 bg-border" />
-                or
-                <span className="h-px flex-1 bg-border" />
-              </div>
-
-              <div className="mt-4">
-                <GoogleSignInButton
-                  mode={mode}
-                  onCredential={handleGoogleCredential}
-                  onError={setGoogleScriptError}
-                />
-              </div>
-
-              <button
-                type="button"
-                className="mt-4 text-sm font-medium text-primary hover:underline"
-                onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-              >
-                {mode === 'login'
-                  ? "Don't have a workspace? Create one"
-                  : 'Already have an account? Sign in'}
-              </button>
-            </>
-          )}
-        </div>
+      <div className="mt-6 flex items-center gap-3 text-sm text-text-muted">
+        <span className="h-px flex-1 bg-border" />
+        or
+        <span className="h-px flex-1 bg-border" />
       </div>
-      <MarketingFooter />
-    </div>
-  );
-}
 
-function Field({ label, ...props }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm text-text-muted">
-      {label}
-      <input
-        {...props}
-        className="h-[46px] rounded-md border border-border bg-surface-elevated px-3.5 text-sm text-text outline-none focus:border-focus focus:shadow-[0_0_0_3px_rgba(197,82,255,0.18)]"
-      />
-    </label>
+      <div className="mt-5">
+        <GoogleSignInButton
+          mode={mode}
+          onCredential={handleGoogleCredential}
+          onError={setGoogleScriptError}
+        />
+      </div>
+
+      <button
+        type="button"
+        className={`${authLinkClass} mt-3`}
+        onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
+      >
+        {mode === 'login'
+          ? "Don't have a workspace? Create one"
+          : 'Already have an account? Sign in'}
+      </button>
+    </AuthScreen>
   );
 }

@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Factory,
-  MapPin,
-  Cpu,
-  Users,
-  Globe,
-  SlidersHorizontal,
-  Building2,
-  RotateCcw,
-} from 'lucide-react';
+import { Factory, MapPin, Cpu, Users, Globe, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { useSearchCompaniesQuery, toQueryString } from '../api/searchApi.js';
 import { Pagination } from '../components/Pagination.jsx';
 import { AddToListButton } from '../components/AddToListButton.jsx';
@@ -189,7 +180,11 @@ export function Companies() {
     <div>
       <PageHeader
         title="Find companies"
-        subtitle={data ? `${data.total.toLocaleString()} ${data.total === 1 ? 'company' : 'companies'}` : undefined}
+        subtitle={
+          data
+            ? `${data.total.toLocaleString()} ${data.total === 1 ? 'company' : 'companies'}`
+            : undefined
+        }
         actions={
           <>
             <SavedSearchesMenu
@@ -272,7 +267,7 @@ export function Companies() {
                         onChange={(e) => toggleAllOnPage(e.target.checked)}
                         aria-label="Select all on this page"
                         disabled={pageIds.length === 0}
-                        className="h-4 w-4 rounded-sm border-border"
+                        className="h-4 w-4 rounded-sm border-control-border"
                       />
                     </th>
                     {COLUMNS.filter((c) => show(c.key)).map((c) => (
@@ -291,14 +286,17 @@ export function Companies() {
                     const isSelected = selected.has(company.id);
                     const headcount = headcountLabel(company.headcountMin, company.headcountMax);
                     return (
-                      <tr key={company.id} className={`${trClass} ${isSelected ? 'bg-primary/5' : ''}`}>
+                      <tr
+                        key={company.id}
+                        className={`${trClass} ${isSelected ? 'bg-primary/5' : ''}`}
+                      >
                         <td className="w-10 px-3 py-3">
                           <input
                             type="checkbox"
                             checked={isSelected}
                             onChange={(e) => toggleOne(company.id, e.target.checked)}
                             aria-label={`Select ${company.name}`}
-                            className="h-4 w-4 rounded-sm border-border"
+                            className="h-4 w-4 rounded-sm border-control-border"
                           />
                         </td>
                         <td className={tdClass}>
@@ -347,27 +345,29 @@ export function Companies() {
                                 </Tooltip>
                               )}
                               {!company.domain && !company.linkedinUrl && (
-                                <span className="text-sm text-text-muted/50">—</span>
+                                <span className="text-sm text-text-muted">—</span>
                               )}
                             </span>
                           </td>
                         )}
                         {show('industry') && (
                           <td className="px-4 py-3">
-                            {company.industry ? <StatusPill>{company.industry}</StatusPill> : <span className="text-sm text-text-muted">—</span>}
+                            {company.industry ? (
+                              <StatusPill>{company.industry}</StatusPill>
+                            ) : (
+                              <span className="text-sm text-text-muted">—</span>
+                            )}
                           </td>
                         )}
                         {show('employees') && (
                           <td className={`${tdMutedClass} tabular-nums`}>
-                            {headcount ? (
-                              <StatusPill tone="info">{headcount}</StatusPill>
-                            ) : (
-                              '—'
-                            )}
+                            {headcount ? <StatusPill tone="info">{headcount}</StatusPill> : '—'}
                           </td>
                         )}
                         {show('location') && (
-                          <td className={`${tdMutedClass} whitespace-nowrap`}>{company.location ?? '—'}</td>
+                          <td className={`${tdMutedClass} whitespace-nowrap`}>
+                            {company.location ?? '—'}
+                          </td>
                         )}
                         <td className="px-4 py-2 text-right">
                           <AddToListButton type="COMPANIES" companyId={company.id} label="Save" />
@@ -379,8 +379,14 @@ export function Companies() {
                     <tr>
                       <td colSpan={columnCount}>
                         <EmptyState
-                          illustration={hasActiveFilters ? <Illustration.Search /> : <Illustration.Companies />}
-                          title={hasActiveFilters ? 'No companies match these filters' : 'No companies yet'}
+                          illustration={
+                            hasActiveFilters ? <Illustration.Search /> : <Illustration.Companies />
+                          }
+                          title={
+                            hasActiveFilters
+                              ? 'No companies match these filters'
+                              : 'No companies yet'
+                          }
                           actions={
                             hasActiveFilters ? (
                               <Button variant="primary" icon={RotateCcw} onClick={resetAll}>

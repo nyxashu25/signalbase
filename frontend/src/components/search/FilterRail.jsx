@@ -40,7 +40,7 @@ export function FilterRail({ groups, total, isFetching = false, className }) {
         type="button"
         onClick={() => setMobileOpen((v) => !v)}
         aria-expanded={mobileOpen}
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-border bg-surface-elevated px-3 text-sm font-semibold text-text md:hidden"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-control-border bg-surface-elevated px-3 text-sm font-semibold text-text md:hidden"
       >
         <span className="flex items-center gap-2">
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -66,7 +66,9 @@ export function FilterRail({ groups, total, isFetching = false, className }) {
               <Skeleton className="h-3.5 w-16" />
             ) : total !== undefined ? (
               <>
-                <span className="font-semibold tabular-nums text-text">{total.toLocaleString()}</span>{' '}
+                <span className="font-semibold tabular-nums text-text">
+                  {total.toLocaleString()}
+                </span>{' '}
                 total
               </>
             ) : null}
@@ -74,9 +76,13 @@ export function FilterRail({ groups, total, isFetching = false, className }) {
         </div>
 
         <div className="max-h-[calc(100vh-260px)] overflow-y-auto">
-          {groups.map((group) => (
-            <FilterGroup key={group.key} group={group} />
-          ))}
+          {groups.map((group) =>
+            group.type === 'locked' ? (
+              <LockedFilterRow key={group.key} group={group} />
+            ) : (
+              <FilterGroup key={group.key} group={group} />
+            ),
+          )}
         </div>
 
         {activeCount > 0 && (
@@ -111,8 +117,6 @@ function clearGroup(group) {
 }
 
 function FilterGroup({ group }) {
-  if (group.type === 'locked') return <LockedFilterRow group={group} />;
-
   const active = activeCountOf(group);
   const [open, setOpen] = useState(active > 0);
   const Icon = group.icon;
@@ -130,11 +134,14 @@ function FilterGroup({ group }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={`${open ? 'Collapse' : 'Expand'} ${group.label} filter`}
-        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left hover:bg-surface-hover"
+        className="relative flex w-full items-center gap-2 px-3.5 py-2.5 text-left hover:bg-surface-hover"
       >
         <span
           aria-hidden="true"
-          className={cn('h-1.5 w-1.5 shrink-0 rounded-full', active > 0 ? 'bg-primary' : 'bg-transparent')}
+          className={cn(
+            'absolute left-1 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full',
+            active > 0 ? 'bg-primary' : 'bg-transparent',
+          )}
         />
         {Icon && <Icon className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />}
         <span className="flex-1 truncate text-sm font-semibold text-text">{group.label}</span>
@@ -154,14 +161,17 @@ function FilterGroup({ group }) {
                 clearGroup(group);
               }
             }}
-            className="flex h-5 items-center gap-1 rounded-full border border-border bg-surface-sunken px-1.5 text-[11px] font-bold tabular-nums text-text-muted hover:border-red-500/40 hover:text-red-600"
+            className="flex h-5 items-center gap-1 rounded-full border border-border bg-surface-sunken px-1.5 text-[11px] font-bold tabular-nums text-text-muted hover:border-danger/50 hover:text-danger"
           >
             <X className="h-3 w-3" aria-hidden="true" />
             {active}
           </span>
         )}
         <ChevronDown
-          className={cn('h-4 w-4 shrink-0 text-text-muted transition-transform', open && 'rotate-180')}
+          className={cn(
+            'h-4 w-4 shrink-0 text-text-muted transition-transform',
+            open && 'rotate-180',
+          )}
           aria-hidden="true"
         />
       </button>
@@ -184,9 +194,9 @@ function LockedFilterRow({ group }) {
   return (
     <Tooltip content={group.hint ?? `${group.label} isn't available yet — it's on our roadmap.`}>
       <div className="flex w-full cursor-default items-center gap-2 border-b border-border px-3.5 py-2.5 text-left last:border-0">
-        {Icon && <Icon className="h-4 w-4 shrink-0 text-text-muted/50" aria-hidden="true" />}
-        <span className="flex-1 truncate text-sm font-semibold text-text-muted/70">{group.label}</span>
-        <span className="flex items-center gap-1 rounded-full border border-border bg-surface-sunken px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-text-muted">
+        {Icon && <Icon className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />}
+        <span className="flex-1 truncate text-sm font-semibold text-text-muted">{group.label}</span>
+        <span className="flex items-center gap-1 rounded-full border border-border bg-surface-sunken px-1.5 py-0.5 text-[11px] font-semibold text-text-muted">
           <Lock className="h-2.5 w-2.5" aria-hidden="true" />
           Soon
         </span>
@@ -211,7 +221,9 @@ function TextFilter({ group }) {
 
   return (
     <div>
-      {group.hint && <p className="mb-1.5 text-[11px] font-semibold text-text-muted">{group.hint}</p>}
+      {group.hint && (
+        <p className="mb-1.5 text-[11px] font-semibold text-text-muted">{group.hint}</p>
+      )}
       {group.value ? (
         <Chip label={group.value} onRemove={() => group.onChange('')} />
       ) : (
@@ -228,7 +240,7 @@ function TextFilter({ group }) {
           }}
           placeholder={group.placeholder}
           aria-label={group.label}
-          className="h-8 w-full rounded-md border border-border bg-surface px-2.5 text-sm text-text placeholder:text-text-muted/70 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/25"
+          className="h-8 w-full rounded-md border border-control-border bg-surface px-2.5 text-sm text-text placeholder:text-text-muted focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
         />
       )}
     </div>
@@ -259,7 +271,9 @@ function CheckboxFilter({ group }) {
 
   return (
     <div>
-      {group.hint && <p className="mb-1.5 text-[11px] font-semibold text-text-muted">{group.hint}</p>}
+      {group.hint && (
+        <p className="mb-1.5 text-[11px] font-semibold text-text-muted">{group.hint}</p>
+      )}
       {selectedOptions.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {selectedOptions.map((opt) => (
@@ -281,7 +295,7 @@ function CheckboxFilter({ group }) {
                 type="checkbox"
                 checked={group.selected.includes(opt.value)}
                 onChange={() => group.onToggle(opt.value)}
-                className="h-4 w-4 shrink-0 rounded-sm border-border"
+                className="h-4 w-4 shrink-0 rounded-sm border-control-border"
               />
               <span className="truncate">{labelOf(opt)}</span>
             </span>

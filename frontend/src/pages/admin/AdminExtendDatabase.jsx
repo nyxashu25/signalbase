@@ -62,9 +62,8 @@ export function AdminExtendDatabase() {
     <div>
       <h1 className="text-xl font-semibold text-white">Extend database</h1>
       <p className="mt-1 max-w-2xl text-sm text-ink-300">
-        Upload a CSV in the RPF format to add companies and contacts to the live database. New
-        rows are inserted right away but stay out of search until you review the batch and
-        publish it.
+        Upload a CSV in the RPF format to add companies and contacts to the live database. New rows
+        are inserted right away but stay out of search until you review the batch and publish it.
       </p>
 
       <form
@@ -81,7 +80,7 @@ export function AdminExtendDatabase() {
         <button
           type="submit"
           disabled={!selectedFile || uploading}
-          className="rounded-md bg-gradient-action px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {uploading ? 'Uploading…' : 'Upload CSV'}
         </button>
@@ -145,15 +144,13 @@ export function AdminExtendDatabase() {
                         type="button"
                         disabled={approving}
                         onClick={() => handleApprove(b.id)}
-                        className="rounded-md bg-gradient-action px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                        className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-on-primary hover:bg-primary-hover disabled:opacity-50"
                       >
                         Approve &amp; publish
                       </button>
                     )}
                     {b.status === 'APPROVED' && (
-                      <span className="text-xs text-ink-300">
-                        by {b.approvedBy?.name ?? '—'}
-                      </span>
+                      <span className="text-xs text-ink-300">by {b.approvedBy?.name ?? '—'}</span>
                     )}
                   </td>
                 </tr>

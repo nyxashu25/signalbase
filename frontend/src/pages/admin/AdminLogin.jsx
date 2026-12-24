@@ -20,7 +20,7 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-950">
+    <div data-theme="dark" className="flex min-h-screen items-center justify-center bg-ink-950">
       <div className="w-full max-w-sm rounded-xl border border-white/10 bg-ink-900 p-7 shadow-dp-md">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-mauve-magic">
           Restricted access
@@ -59,7 +59,7 @@ export function AdminLogin() {
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-2 rounded-md bg-gradient-action px-4 py-2.5 text-sm font-bold text-white transition-transform duration-150 ease-brand hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isLoading ? 'Signing in…' : 'Sign in'}
           </button>
