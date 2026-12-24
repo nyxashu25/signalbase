@@ -7,6 +7,7 @@
 // changing a logo, a price or a credit cost:
 //
 //   npm run press-assets                  (finds Chrome or Edge)
+//   npm run press-assets -- --gallery     (only the gallery images)
 //   CHROME_PATH=/path/to/chrome npm run press-assets
 //
 // Prices and credit costs come from src/data/, so a regenerated gallery image
@@ -39,20 +40,17 @@ function findBrowser() {
   return found;
 }
 
-const fontFile = (style) =>
-  path.join(
-    root,
-    'node_modules/@fontsource-variable/montserrat/files',
-    `montserrat-latin-wght-${style}.woff2`,
-  );
-// Registered as 'Montserrat' too, the family the wordmark SVGs name.
-const fontFace = (family, style) =>
-  `@font-face{font-family:'${family}';font-style:${style};font-weight:100 900;src:url(data:font/woff2;base64,${fs
-    .readFileSync(fontFile(style))
+// 'Montserrat' is also the family the wordmark SVGs name.
+const fontFace = (family, pkg) =>
+  `@font-face{font-family:'${family}';font-weight:100 900;src:url(data:font/woff2;base64,${fs
+    .readFileSync(
+      path.join(
+        root,
+        `node_modules/@fontsource-variable/${pkg}/files/${pkg}-latin-wght-normal.woff2`,
+      ),
+    )
     .toString('base64')}) format('woff2');}`;
-const FONTS = ['M', 'Montserrat']
-  .flatMap((family) => [fontFace(family, 'normal'), fontFace(family, 'italic')])
-  .join('');
+const FONTS = fontFace('Montserrat', 'montserrat') + fontFace('Inter', 'inter');
 
 const logo = (file) => fs.readFileSync(path.join(root, 'public/logos', file), 'utf8');
 const SVGS = {
@@ -143,7 +141,10 @@ const GALLERY = [
   {
     name: 'datapit-gallery-pricing',
     eyebrow: 'Seat-block pricing',
-    lines: [`${basic.block.paidSeats + basic.block.freeSeats} seats for`, `$${basic.price} a month.`],
+    lines: [
+      `${basic.block.paidSeats + basic.block.freeSeats} seats for`,
+      `$${basic.price} a month.`,
+    ],
     sub: 'Every seat earns its own monthly credits.',
     panelTitle: 'Plans, per month',
     rows: PLANS.map((p) => ({
@@ -166,17 +167,17 @@ const GALLERY = [
     sub: 'Reveal a contact once and it’s free for your whole team.',
     panelTitle: 'How DataPit works',
     rows: [
-      { label: 'Search', detail: 'People and companies, with filters.', value: '01' },
+      { label: 'Search', detail: 'People and companies, with filters.', value: '1' },
       {
         label: 'Reveal',
         detail: `A work email for ${CREDIT_COSTS.REVEAL} credits, free for the workspace after that.`,
-        value: '02',
+        value: '2',
       },
-      { label: 'Lists', detail: 'Save prospects and export them to CSV.', value: '03' },
+      { label: 'Lists', detail: 'Save prospects and export them to CSV.', value: '3' },
       {
         label: 'Chrome extension',
         detail: 'Look up the LinkedIn profile you’re viewing. Free.',
-        value: '04',
+        value: '4',
       },
     ],
     note: `Start free with ${formatCount(FREE_PLAN_MONTHLY_CREDITS)} credits a month.`,
@@ -188,36 +189,29 @@ function galleryPage({ eyebrow, lines, sub, panelTitle, rows, note, numbered }) 
 ${FONTS}
 *{margin:0;box-sizing:border-box}
 html,body{width:1270px;height:760px;overflow:hidden}
-body{font-family:'M',Arial,sans-serif;color:#fff;background:${BRAND_GROUND};position:relative}
-.glow{position:absolute;inset:0;background:
-  radial-gradient(640px 460px at 90% 16%,rgba(170,0,255,.5),transparent 70%),
-  radial-gradient(560px 400px at 70% 110%,rgba(207,112,255,.32),transparent 70%),
-  radial-gradient(940px 560px at 0% 0%,rgba(68,0,102,.9),transparent 70%)}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;mask-image:linear-gradient(90deg,transparent,#000 55%,#000)}
-.wrap{position:absolute;inset:0;padding:60px 72px 64px;display:flex;flex-direction:column}
+body{font-family:Inter,Arial,sans-serif;color:#180022;background:#f5edfc}
+.wrap{position:absolute;inset:0;padding:52px 72px 60px;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;justify-content:space-between}
-.main{flex:1;min-height:0;margin-top:28px;display:grid;grid-template-columns:1fr 520px;gap:56px}
-.left{display:flex;flex-direction:column;justify-content:flex-end}
-.brand{display:flex;align-items:center;gap:16px;font-weight:800;font-size:30px;letter-spacing:-.01em}
-.brand svg{width:56px;height:56px}
-.eyebrow{font-size:18px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#cf70ff}
-h1{margin-top:18px;font-size:68px;line-height:1;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.logo{margin-left:-10px}
+.logo svg{display:block;width:320px;height:auto}
+.main{flex:1;min-height:0;margin-top:20px;display:grid;grid-template-columns:1fr 540px;gap:56px}
+.left{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:12px}
+.eyebrow{font-size:22px;font-weight:600;color:#7c00ba}
+h1{margin-top:14px;font-family:Montserrat,Arial,sans-serif;font-size:60px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
 h1 span{display:block}
-h1 span:last-child{background:linear-gradient(90deg,#aa00ff,#be3dff 40%,#cf70ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{margin-top:26px;font-size:25px;font-style:italic;font-weight:500;color:#d9d1dd;max-width:560px}
-.panel{align-self:end;border-radius:28px;border:1px solid rgba(255,255,255,.14);background:rgba(24,0,34,.78);box-shadow:0 30px 80px rgba(17,0,25,.55);padding:30px 36px 28px}
-.panel h2{font-size:15px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#baafc0}
-.row{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.sub{margin-top:22px;font-size:25px;line-height:1.4;color:#5b4963;max-width:520px;text-wrap:balance}
+.panel{align-self:end;border-radius:16px;border:1px solid #e6ddeb;background:#fff;padding:28px 36px 28px}
+.panel h2{font-family:Montserrat,Arial,sans-serif;font-size:20px;font-weight:600;padding-bottom:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:14px 0;border-top:1px solid #e6ddeb}
 .row.numbered{grid-template-columns:auto 1fr}
-.row:last-of-type{border-bottom:0}
-.label{font-size:22px;font-weight:800}
-.detail{margin-top:5px;font-size:16px;font-weight:500;color:#baafc0;line-height:1.35}
-.value{font-size:34px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#be3dff,#cf70ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.numbered .value{font-size:30px;min-width:52px}
-.note{margin-top:8px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:16px;font-weight:600;color:#d9d1dd}
-.url{font-size:20px;font-weight:600;color:#baafc0;letter-spacing:.04em}
-</style></head><body><div class="glow"></div><div class="grid"></div>
-<div class="wrap"><div class="top"><div class="brand">${SVGS.mark}<span>DataPit</span></div><div class="url">datapit.io</div></div>
+.label{font-size:21px;font-weight:600}
+.detail{margin-top:4px;font-size:16px;color:#5b4963;line-height:1.4}
+.value{font-family:Montserrat,Arial,sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;color:#7c00ba}
+.numbered .value{width:40px;height:40px;border-radius:10px;background:#f5edfc;display:grid;place-items:center;font-size:18px;letter-spacing:0}
+.note{padding-top:16px;border-top:1px solid #e6ddeb;font-size:16px;font-weight:500}
+.url{font-size:22px;font-weight:500;color:#5b4963}
+</style></head><body>
+<div class="wrap"><div class="top"><div class="logo">${SVGS.logoLight}</div><div class="url">datapit.io</div></div>
 <div class="main"><div class="left"><p class="eyebrow">${esc(eyebrow)}</p>
 <h1>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1>
 <p class="sub">${esc(sub)}</p></div>
@@ -250,40 +244,59 @@ function screenshot(name, html, width, height) {
     { stdio: 'ignore' },
   );
   const size = fs.statSync(out).size;
-  console.log(`press: ${path.relative(root, out)} ${width}×${height} (${(size / 1024).toFixed(0)} kB)`);
+  console.log(
+    `press: ${path.relative(root, out)} ${width}×${height} (${(size / 1024).toFixed(0)} kB)`,
+  );
   if (size > MAX_BYTES) throw new Error(`${name}.png is over ${MAX_BYTES / 1024} kB`);
 }
 
 fs.mkdirSync(outDir, { recursive: true });
-const bounds = measure();
+if (!process.argv.includes('--gallery')) {
+  const bounds = measure();
 
-// Square mark: the artwork centered, its longer side 72% of the canvas, so it
-// also survives the circular crop LinkedIn, X and Product Hunt apply.
-const m = bounds.mark;
-const side = Math.max(m.w, m.h) / 0.72;
-const squareMark = reframe(SVGS.mark, [m.x + m.w / 2 - side / 2, m.y + m.h / 2 - side / 2, side, side]);
-for (const size of [400, 1024]) {
-  screenshot(`datapit-mark-${size}`, logoPage(squareMark, { width: size, height: size }), size, size);
-  screenshot(
-    `datapit-mark-on-dark-${size}`,
-    logoPage(squareMark, { width: size, height: size, background: BRAND_GROUND }),
-    size,
-    size,
-  );
-}
+  // Square mark: the artwork centered, its longer side 72% of the canvas, so it
+  // also survives the circular crop LinkedIn, X and Product Hunt apply.
+  const m = bounds.mark;
+  const side = Math.max(m.w, m.h) / 0.72;
+  const squareMark = reframe(SVGS.mark, [
+    m.x + m.w / 2 - side / 2,
+    m.y + m.h / 2 - side / 2,
+    side,
+    side,
+  ]);
+  for (const size of [400, 1024]) {
+    screenshot(
+      `datapit-mark-${size}`,
+      logoPage(squareMark, { width: size, height: size }),
+      size,
+      size,
+    );
+    screenshot(
+      `datapit-mark-on-dark-${size}`,
+      logoPage(squareMark, { width: size, height: size, background: BRAND_GROUND }),
+      size,
+      size,
+    );
+  }
 
-// Horizontal wordmark, 1200px wide, cropped to the artwork plus its clear
-// space.
-const WORDMARK_WIDTH = 1200;
-for (const [key, name] of [
-  ['logoLight', 'datapit-logo-light'],
-  ['logoDark', 'datapit-logo-dark'],
-]) {
-  const b = bounds[key];
-  const pad = b.bar;
-  const box = [b.x - pad, b.y - pad, b.w + 2 * pad, b.h + 2 * pad];
-  const height = Math.round((WORDMARK_WIDTH * box[3]) / box[2]);
-  screenshot(name, logoPage(reframe(SVGS[key], box), { width: WORDMARK_WIDTH, height }), WORDMARK_WIDTH, height);
+  // Horizontal wordmark, 1200px wide, cropped to the artwork plus its clear
+  // space.
+  const WORDMARK_WIDTH = 1200;
+  for (const [key, name] of [
+    ['logoLight', 'datapit-logo-light'],
+    ['logoDark', 'datapit-logo-dark'],
+  ]) {
+    const b = bounds[key];
+    const pad = b.bar;
+    const box = [b.x - pad, b.y - pad, b.w + 2 * pad, b.h + 2 * pad];
+    const height = Math.round((WORDMARK_WIDTH * box[3]) / box[2]);
+    screenshot(
+      name,
+      logoPage(reframe(SVGS[key], box), { width: WORDMARK_WIDTH, height }),
+      WORDMARK_WIDTH,
+      height,
+    );
+  }
 }
 
 for (const image of GALLERY) screenshot(image.name, galleryPage(image), 1270, 760);

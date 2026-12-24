@@ -103,46 +103,42 @@ function findBrowser() {
   return found;
 }
 
-const fontFile = (style) =>
-  path.join(
-    root,
-    'node_modules/@fontsource-variable/montserrat/files',
-    `montserrat-latin-wght-${style}.woff2`,
-  );
-const fontFace = (style) =>
-  `@font-face{font-family:'M';font-style:${style};font-weight:100 900;src:url(data:font/woff2;base64,${fs
-    .readFileSync(fontFile(style))
+const fontFace = (family, pkg) =>
+  `@font-face{font-family:'${family}';font-weight:100 900;src:url(data:font/woff2;base64,${fs
+    .readFileSync(
+      path.join(
+        root,
+        `node_modules/@fontsource-variable/${pkg}/files/${pkg}-latin-wght-normal.woff2`,
+      ),
+    )
     .toString('base64')}) format('woff2');}`;
-const mark = fs.readFileSync(path.join(root, 'public/logos/datapit-mark.svg'), 'utf8');
+const logo = fs.readFileSync(path.join(root, 'public/logos/datapit-logo-light.svg'), 'utf8');
+const mark = fs.readFileSync(path.join(root, 'public/logos/datapit-mark-white.svg'), 'utf8');
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 function html({ eyebrow, lines, sub }) {
   return `<!doctype html><html><head><meta charset="utf-8"><style>
-${fontFace('normal')}${fontFace('italic')}
+${fontFace('Montserrat', 'montserrat')}${fontFace('Inter', 'inter')}
 *{margin:0;box-sizing:border-box}
 html,body{width:1200px;height:630px;overflow:hidden}
-body{font-family:'M',Arial,sans-serif;color:#fff;background:#110019;position:relative}
-.glow{position:absolute;inset:0;background:
-  radial-gradient(620px 420px at 88% 18%,rgba(170,0,255,.55),transparent 70%),
-  radial-gradient(520px 380px at 72% 108%,rgba(207,112,255,.35),transparent 70%),
-  radial-gradient(900px 500px at 0% 0%,rgba(68,0,102,.9),transparent 70%)}
-.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px;mask-image:linear-gradient(90deg,transparent,#000 55%,#000)}
-.wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:16px;font-weight:800;font-size:30px;letter-spacing:-.01em}
-.brand svg{width:56px;height:56px}
-.eyebrow{margin-top:auto;font-size:18px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#cf70ff}
-h1{margin-top:18px;font-size:76px;line-height:.98;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
-h1 span{display:block}
-h1 span:last-child{background:linear-gradient(90deg,#aa00ff,#be3dff 40%,#cf70ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{margin-top:26px;font-size:26px;font-style:italic;font-weight:500;color:#d9d1dd}
-.url{position:absolute;right:72px;top:74px;font-size:20px;font-weight:600;color:#baafc0;letter-spacing:.04em}
-</style></head><body><div class="glow"></div><div class="grid"></div>
-<div class="wrap"><div class="brand">${mark}<span>DataPit</span></div>
+body{display:flex;font-family:Inter,Arial,sans-serif;color:#180022;background:#f5edfc}
+.copy{width:870px;padding:52px 48px 60px 72px;display:flex;flex-direction:column}
+.logo{margin-left:-10px}
+.logo svg{display:block;width:344px;height:auto}
+.eyebrow{margin-top:auto;font-size:24px;font-weight:600;color:#7c00ba}
+h1{margin-top:14px;font-family:Montserrat,Arial,sans-serif;font-size:66px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+h1 span{display:block;white-space:nowrap}
+.sub{margin-top:22px;max-width:720px;text-wrap:balance;font-size:28px;line-height:1.4;color:#5b4963}
+.side{flex:1;background:#250031;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.side svg{width:196px;height:196px}
+.url{position:absolute;bottom:62px;font-size:24px;font-weight:500;color:#d8c8e0}
+</style></head><body>
+<div class="copy"><div class="logo">${logo}</div>
 <p class="eyebrow">${esc(eyebrow)}</p>
 <h1>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}</h1>
 <p class="sub">${esc(sub)}</p></div>
-<div class="url">datapit.io</div></body></html>`;
+<div class="side">${mark}<div class="url">datapit.io</div></div></body></html>`;
 }
 
 const browser = findBrowser();
