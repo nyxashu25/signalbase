@@ -29,51 +29,17 @@ export function useOnScreen(ref, rootMargin = '160px') {
   return onScreen;
 }
 
-/**
- * Run `setup(el)` once `el` comes within a viewport's height of the screen,
- * and return a cleanup that undoes whichever happened (the pending wait, or
- * `setup`'s own returned cleanup). For the scroll-scrubbed GSAP set-ups of
- * content further down a page (chapter turns, headline scrubs): each one
- * splits text and measures the page, and doing all of them in the first
- * render made it one long task at the very moment the page first turns
- * live. Content already near the screen is set up on the observer's first
- * report, one frame after mount; the rest a screen ahead of the reader.
- * Without IntersectionObserver, `setup` runs at once.
- */
-export function whenNear(el, setup) {
-  if (typeof IntersectionObserver === 'undefined') {
-    const cleanup = setup(el);
-    return () => cleanup?.();
-  }
-  let cleanup = null;
-  let done = false;
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (done || !entries.some((entry) => entry.isIntersecting)) return;
-      done = true;
-      observer.disconnect();
-      cleanup = setup(el);
-    },
-    { rootMargin: '100% 0px' },
-  );
-  observer.observe(el);
-  return () => {
-    done = true;
-    observer.disconnect();
-    cleanup?.();
-  };
-}
-
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 /**
  * A scripted demo's current step: index `i` holds for `durations[i]` ms,
  * then the next, looping. Runs only while `ref`'s element is on screen
  * (useOnScreen) and resumes where it paused. Under reduced motion it rests
- * on `reducedStep` and never ticks. `durations` must be a stable array
- * (a module-level constant).
+ * on `reducedStep` and never ticks. `paused` holds the current step until it
+ * is false again. `durations` must be a stable array (a module-level
+ * constant).
  */
-export function useStepLoop(ref, durations, reducedStep) {
+export function useStepLoop(ref, durations, reducedStep, paused = false) {
   const onScreen = useOnScreen(ref);
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
@@ -83,7 +49,7 @@ export function useStepLoop(ref, durations, reducedStep) {
       setIndex(reducedStep);
       return undefined;
     }
-    if (!onScreen) return undefined;
+    if (!onScreen || paused) return undefined;
     let timer;
     const schedule = () => {
       timer = setTimeout(() => {
@@ -94,7 +60,7 @@ export function useStepLoop(ref, durations, reducedStep) {
     };
     schedule();
     return () => clearTimeout(timer);
-  }, [onScreen, durations, reducedStep]);
+  }, [onScreen, durations, reducedStep, paused]);
 
   return index;
 }

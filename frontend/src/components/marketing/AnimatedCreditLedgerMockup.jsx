@@ -1,58 +1,131 @@
-import { useRef } from 'react';
-import { useStepLoop } from './onScreen.js';
+import { Coins } from 'lucide-react';
+import { CREDIT_COSTS, formatCount } from '../../data/facts.js';
+import { FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
+import { cn } from '../ui/cn.js';
+import { ProductFrame } from './ProductFrame.jsx';
+import {
+  PREVIEW_BODY,
+  PreviewButton,
+  PreviewCard,
+  PreviewHeader,
+  PreviewPill,
+  tdClass,
+  thClass,
+  trClass,
+} from './previewParts.jsx';
 
 const ENTRIES = [
-  { label: 'Monthly grant', delta: '+100', tone: 'text-emerald-400', balance: 100 },
-  { label: 'Reveal · Avery Bennett', delta: '−2', tone: 'text-ink-300', balance: 98 },
-  { label: 'Company view · Beacon Labs', delta: '−20', tone: 'text-ink-300', balance: 78 },
-  { label: 'Reveal · Jordan Price', delta: '−2', tone: 'text-ink-300', balance: 76 },
+  { type: 'Reveal', delta: -CREDIT_COSTS.REVEAL, contact: 'Jordan Price', date: '3 Jun, 2:40 PM' },
+  { type: 'Company view', delta: -CREDIT_COSTS.COMPANY_VIEW, date: '3 Jun, 2:36 PM' },
+  {
+    type: 'Reveal',
+    delta: -CREDIT_COSTS.REVEAL,
+    contact: 'Avery Bennett',
+    date: '2 Jun, 10:15 AM',
+  },
+  { type: 'Monthly grant', delta: FREE_PLAN_MONTHLY_CREDITS, date: '1 Jun, 12:00 AM' },
 ];
+const BALANCE = ENTRIES.reduce((sum, entry) => sum + entry.delta, 0);
+const USED = FREE_PLAN_MONTHLY_CREDITS - BALANCE;
 
-const STEP_MS = 750;
-const HOLD_MS = 1900;
-// Loop step k shows the first k + 1 entries; the full ledger holds longer.
-const DURATIONS = ENTRIES.map((_, i) => (i === ENTRIES.length - 1 ? HOLD_MS : STEP_MS));
-
+/** The Billing screen: the balance, and the ledger rows that add up to it. */
 export function AnimatedCreditLedgerMockup({ className = '' }) {
-  const rootRef = useRef(null);
-  const visibleCount = useStepLoop(rootRef, DURATIONS, ENTRIES.length - 1) + 1;
-
-  const balance = ENTRIES[visibleCount - 1]?.balance ?? ENTRIES[0].balance;
-
   return (
-    <div ref={rootRef} className={`[perspective:1400px] ${className}`}>
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-ink-900 shadow-dp-md animate-[ambient-tilt_10s_ease-in-out_infinite]">
-        <div className="flex items-center gap-2 border-b border-white/10 bg-ink-950 px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-          <span className="ml-3 rounded-md bg-white/5 px-3 py-1 text-[11px] text-ink-300">
-            app.datapit.io/billing
-          </span>
-        </div>
-        <div className="p-5">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-ink-300">Balance</p>
-          <p className="mt-1 text-3xl font-extrabold tabular-nums text-white transition-all duration-300">
-            {balance} credits
-          </p>
-
-          <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-4">
-            {ENTRIES.map((e, i) => (
-              <div
-                key={e.label}
-                className="flex items-center justify-between text-xs transition-all duration-500"
-                style={{
-                  opacity: i < visibleCount ? 1 : 0,
-                  transform: i < visibleCount ? 'translateY(0)' : 'translateY(6px)',
-                }}
-              >
-                <span className="text-ink-300">{e.label}</span>
-                <span className={`font-bold tabular-nums ${e.tone}`}>{e.delta}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+    <ProductFrame
+      path="/app/billing"
+      label={`The Billing screen with sample data: a balance of ${formatCount(BALANCE)} credits and a transaction history with a monthly grant, two reveals and a company view, each on its own row.`}
+      decorative
+      className={className}
+      bodyClassName={PREVIEW_BODY}
+    >
+      <div className="p-3 [@container_(min-width:560px)]:p-4">
+        <PreviewHeader title="Billing">
+          <PreviewButton tone="primary" icon={Coins}>
+            Add credits
+          </PreviewButton>
+        </PreviewHeader>
+        <LedgerSummary balance={BALANCE} used={USED} />
+        <LedgerTable rows={ENTRIES} />
       </div>
+    </ProductFrame>
+  );
+}
+
+/** Billing's plan card: what the workspace is on, has left and has used. */
+export function LedgerSummary({ balance, used }) {
+  const usedPct = Math.round((used / (balance + used)) * 100);
+  return (
+    <PreviewCard className="mt-3 p-3 [@container_(min-width:560px)]:p-4">
+      <div className="grid grid-cols-2 gap-3 [@container_(min-width:560px)]:grid-cols-3">
+        <Metric label="Your balance" value={`${formatCount(balance)} credits`} />
+        <Metric label="Used this cycle" value={formatCount(used)} />
+        <Metric
+          label="Current plan"
+          value="Free"
+          className="hidden [@container_(min-width:560px)]:block"
+        />
+      </div>
+      <div className="mt-3 flex items-center justify-between text-[13px] text-text-muted">
+        <span>Your credit usage</span>
+        <span className="tabular-nums">{usedPct}%</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-sunken">
+        <div className="h-full min-w-1 rounded-full bg-primary" style={{ width: `${usedPct}%` }} />
+      </div>
+    </PreviewCard>
+  );
+}
+
+function Metric({ label, value, className }) {
+  return (
+    <div className={className}>
+      <p className="text-[13px] text-text-muted">{label}</p>
+      <p className="mt-0.5 whitespace-nowrap text-xl font-bold tabular-nums text-text">{value}</p>
     </div>
+  );
+}
+
+/** Billing's transaction history, newest first. */
+export function LedgerTable({ rows }) {
+  return (
+    <>
+      <p className="mb-2 mt-4 text-sm font-semibold text-text">Transaction history</p>
+      <PreviewCard>
+        <table className="w-full text-left">
+          <thead>
+            <tr>
+              <th className={thClass}>Type</th>
+              <th className={thClass}>Credits</th>
+              <th className={thClass}>Contact</th>
+              <th className={cn(thClass, 'hidden [@container_(min-width:560px)]:table-cell')}>
+                Date
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.date} className={trClass}>
+                <td className={tdClass}>
+                  <PreviewPill tone={row.delta > 0 ? 'accent' : 'neutral'}>{row.type}</PreviewPill>
+                </td>
+                <td className={cn(tdClass, 'font-medium tabular-nums text-text')}>
+                  {row.delta > 0 ? '+' : '−'}
+                  {formatCount(Math.abs(row.delta))}
+                </td>
+                <td className={cn(tdClass, 'text-text-muted')}>{row.contact ?? '—'}</td>
+                <td
+                  className={cn(
+                    tdClass,
+                    'hidden whitespace-nowrap tabular-nums text-text-muted [@container_(min-width:560px)]:table-cell',
+                  )}
+                >
+                  {row.date}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </PreviewCard>
+    </>
   );
 }

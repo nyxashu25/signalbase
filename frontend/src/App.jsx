@@ -8,16 +8,14 @@ import { authApi } from './api/authApi.js';
 import { setSession, clearSession } from './store/authSlice.js';
 import { RouteMeta } from './seo/RouteMeta.jsx';
 import { isPrivatePath } from './seo/site.js';
-import { endPrerenderHandoff } from './prerender/handoff.js';
 import { contentComponent, isContentPath } from './content/loaders.js';
 
-// Route-level code splitting (TODO.md): the marketing site (framer-motion,
-// GSAP, Lenis), the authenticated app (cmdk, Radix, lucide-heavy shell) and
-// the admin panel are three different audiences — each now downloads only
-// its own routes. Vite hoists whatever they share into common chunks. The
-// marketing shell (MarketingLayout, which brings framer-motion, GSAP and
-// Lenis) is split the same way, so the entry chunk holds only what every
-// route needs; the auth screens too, which are the landing points for every
+// Route-level code splitting (TODO.md): the marketing site, the
+// authenticated app (cmdk, Radix, lucide-heavy shell) and the admin panel are
+// three different audiences — each now downloads only its own routes. Vite
+// hoists whatever they share into common chunks. The marketing shell
+// (MarketingLayout) is split the same way, so the entry chunk holds only what
+// every route needs; the auth screens too, which are the landing points for every
 // emailed link — preloadRoute fetches the one at hand before the first
 // render, so they still open without a loading flash.
 //
@@ -176,14 +174,26 @@ const Tickets = lazyNamed(() => import('./pages/Tickets.jsx'), 'Tickets');
 const NewTicket = lazyNamed(() => import('./pages/NewTicket.jsx'), 'NewTicket');
 const TicketDetail = lazyNamed(() => import('./pages/TicketDetail.jsx'), 'TicketDetail');
 const Help = lazyNamed(() => import('./pages/Help.jsx'), 'Help');
-const SettingsLayout = lazyNamed(() => import('./pages/settings/SettingsLayout.jsx'), 'SettingsLayout');
-const SettingsProfile = lazyNamed(() => import('./pages/settings/SettingsProfile.jsx'), 'SettingsProfile');
+const SettingsLayout = lazyNamed(
+  () => import('./pages/settings/SettingsLayout.jsx'),
+  'SettingsLayout',
+);
+const SettingsProfile = lazyNamed(
+  () => import('./pages/settings/SettingsProfile.jsx'),
+  'SettingsProfile',
+);
 const SettingsWorkspace = lazyNamed(
   () => import('./pages/settings/SettingsWorkspace.jsx'),
   'SettingsWorkspace',
 );
-const SettingsMembers = lazyNamed(() => import('./pages/settings/SettingsMembers.jsx'), 'SettingsMembers');
-const SettingsSecurity = lazyNamed(() => import('./pages/settings/SettingsSecurity.jsx'), 'SettingsSecurity');
+const SettingsMembers = lazyNamed(
+  () => import('./pages/settings/SettingsMembers.jsx'),
+  'SettingsMembers',
+);
+const SettingsSecurity = lazyNamed(
+  () => import('./pages/settings/SettingsSecurity.jsx'),
+  'SettingsSecurity',
+);
 const SettingsNotifications = lazyNamed(
   () => import('./pages/settings/SettingsNotifications.jsx'),
   'SettingsNotifications',
@@ -197,9 +207,15 @@ const SettingsApi = lazyNamed(() => import('./pages/settings/SettingsApi.jsx'), 
 // Admin panel
 const AdminLayout = lazyNamed(() => import('./layouts/AdminLayout.jsx'), 'AdminLayout');
 const AdminLogin = lazyNamed(() => import('./pages/admin/AdminLogin.jsx'), 'AdminLogin');
-const AdminDashboard = lazyNamed(() => import('./pages/admin/AdminDashboard.jsx'), 'AdminDashboard');
+const AdminDashboard = lazyNamed(
+  () => import('./pages/admin/AdminDashboard.jsx'),
+  'AdminDashboard',
+);
 const AdminUsers = lazyNamed(() => import('./pages/admin/AdminUsers.jsx'), 'AdminUsers');
-const AdminUserDetail = lazyNamed(() => import('./pages/admin/AdminUserDetail.jsx'), 'AdminUserDetail');
+const AdminUserDetail = lazyNamed(
+  () => import('./pages/admin/AdminUserDetail.jsx'),
+  'AdminUserDetail',
+);
 const AdminBilling = lazyNamed(() => import('./pages/admin/AdminBilling.jsx'), 'AdminBilling');
 const AdminSettings = lazyNamed(() => import('./pages/admin/AdminSettings.jsx'), 'AdminSettings');
 const AdminPendingPeoples = lazyNamed(
@@ -224,7 +240,11 @@ const AdminTicketDetail = lazyNamed(
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center" role="status" aria-label="Loading">
+    <div
+      className="flex min-h-screen items-center justify-center"
+      role="status"
+      aria-label="Loading"
+    >
       <Loader2 className="h-5 w-5 animate-spin text-text-muted" aria-hidden="true" />
     </div>
   );
@@ -242,12 +262,6 @@ export function App() {
   useEffect(() => {
     if (settled) Login.preload().catch(() => {});
   }, [settled]);
-
-  // The first commit has replaced any prerendered page; from here on,
-  // entrance animations play (prerender/handoff.js).
-  useEffect(() => {
-    endPrerenderHandoff();
-  }, []);
 
   // Silent-refresh-on-load: the access token lives only in memory (Redux),
   // so a page reload has none — but the httpOnly refresh cookie survives
@@ -276,9 +290,7 @@ export function App() {
       <RouteMeta />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          {/* The public storybook: one layout owns the smooth scroller, the
-              signal-river backdrop, the nav, and the 3D page turn between
-              these routes. */}
+          {/* The public site: one layout owns the nav and the footer. */}
           <Route element={<MarketingLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/pricing" element={<Pricing />} />

@@ -1,29 +1,62 @@
-import { useRef } from 'react';
-import { LIVE } from '../../data/facts.js';
+import { useRef, useState } from 'react';
+import {
+  ArrowUpDown,
+  Check,
+  ChevronDown,
+  Coins,
+  Pause,
+  Play,
+  Plus,
+  SlidersHorizontal,
+} from 'lucide-react';
+import { CREDIT_COSTS, LIVE, formatCount } from '../../data/facts.js';
+import { FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
+import { Logo } from '../Logo.jsx';
+import { LetterAvatar } from '../ui/LetterAvatar.jsx';
+import { cn } from '../ui/cn.js';
+import { ProductFrame } from './ProductFrame.jsx';
 import { useStepLoop } from './onScreen.js';
+import {
+  FiltersLabel,
+  PREVIEW_BODY,
+  SAMPLE_LIST,
+  TILE,
+  PeopleTable,
+  PreviewButton,
+  PreviewCard,
+  PreviewHeader,
+  PreviewPill,
+  PreviewSearch,
+  PreviewSidebar,
+  PreviewToast,
+  PreviewTopBar,
+  tdClass,
+  thClass,
+  trClass,
+} from './previewParts.jsx';
+import { LedgerSummary, LedgerTable } from './AnimatedCreditLedgerMockup.jsx';
+import { StepTimeline } from './AnimatedSequenceMockup.jsx';
 
-// A looping, scripted product tour: sign in -> open People -> reveal a
-// contact -> save it to a list -> browse Companies and filter by industry ->
-// that same list enrolls into a sequence -> watch the credit ledger -> fade
-// to the DataPit mark + CTA -> loop. Every screen here is a faithful
-// (hand-built, not a photo) reproduction of the real app UI and real seed
-// data — the list name ("Q3 outbound — Marketing leaders") is the same
-// string across the People and Sequences screens on purpose, so the tour
-// reads as one continuous workflow rather than four disconnected demos.
+// A looping, scripted product tour: open People -> reveal a contact -> save it
+// to a list -> browse Companies and filter by industry -> that same list
+// enrolls into a sequence -> look at the credit ledger -> the DataPit logo ->
+// loop. The list name is the same string on the People and Sequences screens
+// on purpose, so the tour reads as one workflow.
 //
 // The Sequences screen shows only once sequence sending is live in
 // production (data/facts.js LIVE), so the tour never shows an email
 // sequence running while sends are only simulated.
+//
+// A `to-…` step holds the screen before it; `next` is the sidebar entry
+// about to open.
 const SEQUENCE_PHASES = LIVE.sequenceSending
   ? [
-      { name: 'to-sequences', ms: 400, screen: null },
+      { name: 'to-sequences', ms: 400, screen: 'companies', next: 'sequences' },
       { name: 'sequences', ms: 1900, screen: 'sequences' },
     ]
   : [];
 
 const PHASES = [
-  { name: 'login', ms: 1800, screen: 'login' },
-  { name: 'login-click', ms: 450, screen: 'login' },
   { name: 'people', ms: 1300, screen: 'people' },
   { name: 'move-to-reveal', ms: 900, screen: 'people' },
   { name: 'click-reveal', ms: 500, screen: 'people' },
@@ -31,406 +64,310 @@ const PHASES = [
   { name: 'move-to-list', ms: 700, screen: 'people' },
   { name: 'click-list', ms: 450, screen: 'people' },
   { name: 'added-to-list', ms: 1600, screen: 'people' },
-  { name: 'to-companies', ms: 400, screen: null },
+  { name: 'to-companies', ms: 400, screen: 'people', next: 'companies' },
   { name: 'companies', ms: 1300, screen: 'companies' },
   { name: 'move-to-facet', ms: 800, screen: 'companies' },
   { name: 'click-facet', ms: 450, screen: 'companies' },
   { name: 'filtered', ms: 1700, screen: 'companies' },
   ...SEQUENCE_PHASES,
-  { name: 'to-credits', ms: 400, screen: null },
-  { name: 'credits', ms: 1900, screen: 'credits' },
-  { name: 'fade-out', ms: 600, screen: null },
-  { name: 'logo', ms: 2800, screen: null },
-  { name: 'fade-back', ms: 500, screen: null },
+  {
+    name: 'to-credits',
+    ms: 400,
+    screen: LIVE.sequenceSending ? 'sequences' : 'companies',
+    next: 'billing',
+  },
+  { name: 'credits', ms: 1900, screen: 'billing' },
+  { name: 'fade-out', ms: 600, screen: 'billing' },
+  { name: 'logo', ms: 2800, screen: 'logo' },
+  { name: 'fade-back', ms: 500, screen: 'logo' },
 ];
 
-const CURSOR_POS = {
-  login: { left: '76%', top: '70%' },
-  'login-click': { left: '76%', top: '70%' },
-  people: { left: '50%', top: '16%' },
-  'move-to-reveal': { left: '85%', top: '43%' },
-  'click-reveal': { left: '85%', top: '43%' },
-  revealed: { left: '85%', top: '43%' },
-  'move-to-list': { left: '94%', top: '43%' },
-  'click-list': { left: '94%', top: '43%' },
-  'added-to-list': { left: '94%', top: '43%' },
-  companies: { left: '50%', top: '16%' },
-  'move-to-facet': { left: '78%', top: '30%' },
-  'click-facet': { left: '78%', top: '30%' },
-  filtered: { left: '78%', top: '30%' },
+const DURATIONS = PHASES.map((p) => p.ms);
+const indexOfPhase = (name) => PHASES.findIndex((p) => p.name === name);
+const REDUCED_PHASE = indexOfPhase('revealed'); // land here and stay
+
+const PATHS = {
+  people: '/app/people',
+  companies: '/app/companies',
+  sequences: '/app/sequences',
+  billing: '/app/billing',
+  logo: '',
 };
 
-const DURATIONS = PHASES.map((p) => p.ms);
-const REDUCED_PHASE = 5; // land on "revealed" and stay there
+const LABEL = `A walkthrough of the DataPit app with sample data: revealing a contact's work email, saving the contact to a list, filtering companies by industry${
+  LIVE.sequenceSending ? ', running a sequence' : ''
+} and checking the credit history.`;
+
+const BALANCE = FREE_PLAN_MONTHLY_CREDITS;
+const BALANCE_AFTER = BALANCE - CREDIT_COSTS.REVEAL;
+
+const PEOPLE = [
+  {
+    name: 'Avery Bennett',
+    title: 'Head of Marketing',
+    company: 'Drift Labs',
+    email: 'avery.bennett@example.com',
+  },
+  {
+    name: 'Avery Kowalski',
+    title: 'VP of Sales',
+    company: 'Yarrow Labs',
+    email: 'avery.kowalski@example.com',
+  },
+  {
+    name: 'Casey Novak',
+    title: 'Head of Marketing',
+    company: 'Teasel Labs',
+    email: 'casey.novak@example.com',
+  },
+  {
+    name: 'Casey Moreno',
+    title: 'SDR Manager',
+    company: 'Medlar Labs',
+    email: 'casey.moreno@example.com',
+  },
+];
+const REVEALED_PERSON = PEOPLE[1].name;
+
+const COMPANIES = [
+  { name: 'Drift Labs', industry: 'SaaS', employees: '51–200' },
+  { name: 'Yarrow Labs', industry: 'SaaS', employees: '201–500' },
+  { name: 'Teasel Labs', industry: 'Fintech', employees: '11–50' },
+  { name: 'Medlar Labs', industry: 'SaaS', employees: '51–200' },
+];
+
+const LEDGER = [
+  { type: 'Reveal', delta: -CREDIT_COSTS.REVEAL, contact: REVEALED_PERSON, date: '1 Jun, 9:12 AM' },
+  { type: 'Monthly grant', delta: BALANCE, date: '1 Jun, 12:00 AM' },
+];
 
 export function HeroDemo({ className = '' }) {
   const rootRef = useRef(null);
   // Plays only while on screen (useStepLoop), resuming where it paused.
-  const phaseIndex = useStepLoop(rootRef, DURATIONS, REDUCED_PHASE);
+  const [paused, setPaused] = useState(false);
+  const phaseIndex = useStepLoop(rootRef, DURATIONS, REDUCED_PHASE, paused);
+  const { name: phase, screen, next } = PHASES[phaseIndex];
 
-  const phase = PHASES[phaseIndex].name;
-  const screen = PHASES[phaseIndex].screen;
-  const revealed =
-    phase === 'revealed' ||
-    phase === 'move-to-list' ||
-    phase === 'click-list' ||
-    phase === 'added-to-list';
-  const addedToList = phase === 'added-to-list';
-  const filtered = phase === 'filtered';
-  const clicking =
-    phase === 'login-click' ||
-    phase === 'click-reveal' ||
-    phase === 'click-list' ||
-    phase === 'click-facet';
-  const cursorPos = CURSOR_POS[phase] ?? CURSOR_POS.revealed;
-  const cursorVisible = screen === 'login' || screen === 'people' || screen === 'companies';
-  const panelFaded = screen === null && phase !== 'logo';
-  const urlPath =
-    screen === 'login'
-      ? 'login'
-      : screen === 'companies'
-        ? 'companies'
-        : screen === 'sequences'
-          ? 'sequences'
-          : screen === 'credits'
-            ? 'billing'
-            : 'people';
+  // From the reveal until the tour starts over.
+  const revealed = phaseIndex >= indexOfPhase('revealed');
 
   return (
-    <div ref={rootRef} className={`[perspective:1400px] ${className}`}>
-      <div
-        className="relative h-[520px] overflow-hidden rounded-xl border border-white/10 bg-ink-900 shadow-[0_30px_80px_rgba(148,0,222,0.35)] animate-[ambient-tilt_9s_ease-in-out_infinite]"
-        style={{ transformStyle: 'preserve-3d' }}
+    <div ref={rootRef} className={className}>
+      <ProductFrame
+        path={PATHS[screen]}
+        label={LABEL}
+        decorative
+        bodyClassName={PREVIEW_BODY}
+        action={<PauseButton paused={paused} onToggle={() => setPaused((v) => !v)} />}
       >
-        {/* App chrome + screens */}
-        <div
-          className="absolute inset-0 transition-opacity duration-500"
-          style={{ opacity: panelFaded ? 0 : 1 }}
-        >
-          <div className="flex items-center gap-2 border-b border-white/10 bg-ink-950 px-4 py-3">
-            <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-            <span className="ml-3 rounded-md bg-white/5 px-3 py-1 text-[11px] text-ink-300">
-              app.datapit.io/{urlPath}
-            </span>
-          </div>
-
-          <ScreenFade active={screen === 'login'}>
-            <div className="flex h-full items-center justify-center">
-              <div className="w-[250px] rounded-lg border border-white/10 bg-white/5 p-5">
-                <p className="text-xs font-bold text-white">Sign in to your workspace</p>
-                <div className="mt-4 flex flex-col gap-2.5">
-                  <div className="h-9 rounded-md border border-white/10 bg-ink-950 px-2.5 py-2.5 text-[11px] text-ink-500">
-                    demo@datapit.io
-                  </div>
-                  <div className="h-9 rounded-md border border-white/10 bg-ink-950 px-2.5 py-2.5 text-[11px] text-ink-500">
-                    &bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;
-                  </div>
-                  <div
-                    className={`mt-1 flex h-9 items-center justify-center rounded-md bg-gradient-action text-[11px] font-bold text-white transition-transform ${
-                      clicking && screen === 'login' ? 'scale-95' : 'scale-100'
-                    }`}
-                  >
-                    Sign in
-                  </div>
-                </div>
+        {/* Every screen shares one grid cell, so the frame is always as tall
+            as the tallest of them and nothing below it moves. */}
+        <div className="grid">
+          <Layer active={screen !== 'logo'} className="flex">
+            <PreviewSidebar active={screen} next={next} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <PreviewTopBar
+                credits={revealed ? BALANCE_AFTER : BALANCE}
+                changed={phase === 'revealed'}
+              />
+              <div className="relative grid flex-1 p-3 [@container_(min-width:560px)]:p-4">
+                <Layer active={screen === 'people'}>
+                  <PeopleScreen phase={phase} revealed={revealed} />
+                </Layer>
+                <Layer active={screen === 'companies'}>
+                  <CompaniesScreen phase={phase} />
+                </Layer>
+                {LIVE.sequenceSending && (
+                  <Layer active={screen === 'sequences'}>
+                    <PreviewHeader title={SAMPLE_LIST} />
+                    <p className="mt-0.5 text-[13px] text-text-muted">41 enrolled · Active</p>
+                    <PreviewCard className="mt-4 p-4">
+                      <StepTimeline />
+                    </PreviewCard>
+                  </Layer>
+                )}
+                <Layer active={screen === 'billing'}>
+                  <PreviewHeader title="Billing">
+                    <PreviewButton tone="primary" icon={Coins}>
+                      Add credits
+                    </PreviewButton>
+                  </PreviewHeader>
+                  <LedgerSummary balance={BALANCE_AFTER} used={CREDIT_COSTS.REVEAL} />
+                  <LedgerTable rows={LEDGER} />
+                </Layer>
+                {phase === 'added-to-list' && (
+                  <PreviewToast>Added to &ldquo;{SAMPLE_LIST}&rdquo;</PreviewToast>
+                )}
               </div>
             </div>
-          </ScreenFade>
+          </Layer>
 
-          <ScreenFade active={screen === 'people'}>
-            <div className="p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-bold text-white">122 people</span>
-                <span className="flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-[11px] font-bold tabular-nums text-mauve-magic">
-                  {revealed ? '98' : '100'} credits
-                  {phase === 'revealed' && <FloatingMinusOne />}
-                </span>
-              </div>
-              <table data-testid="hero-people-table" className="w-full text-left text-xs">
-                <thead>
-                  <tr className="text-[10px] uppercase tracking-wide text-ink-300">
-                    <th className="pb-2 font-bold">Name</th>
-                    <th className="pb-2 font-bold">Company</th>
-                    <th className="pb-2 font-bold">Email</th>
-                    <th className="pb-2 font-bold text-right">List</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <PersonRow
-                    name="Avery Bennett"
-                    title="Head of Marketing"
-                    company="Drift Labs"
-                    email="avery.bennett@driftlabs.com"
-                    state="revealed"
-                  />
-                  <PersonRow
-                    name="Avery Kowalski"
-                    title="VP of Sales"
-                    company="Atlas Labs"
-                    email="avery.kowalski@atlaslabs.com"
-                    state={
-                      revealed ? 'revealed' : phase === 'click-reveal' ? 'revealing' : 'masked'
-                    }
-                    listState={addedToList ? 'added' : phase === 'click-list' ? 'adding' : 'idle'}
-                    showListAction={revealed}
-                  />
-                  <PersonRow
-                    name="Casey Novak"
-                    title="Head of Marketing"
-                    company="Halo Labs"
-                    state="masked"
-                  />
-                  <PersonRow
-                    name="Casey Ortiz"
-                    title="Sales Development Manager"
-                    company="Nova Labs"
-                    email="casey.ortiz@novalabs.com"
-                    state="revealed"
-                  />
-                </tbody>
-              </table>
-              {addedToList && (
-                <p className="mt-3 animate-[float-up_1.8s_ease-out_1] text-[11px] font-semibold text-emerald-400">
-                  Added to &ldquo;Q3 outbound &mdash; Marketing leaders&rdquo;
-                </p>
-              )}
-            </div>
-          </ScreenFade>
-
-          <ScreenFade active={screen === 'companies'}>
-            <div className="p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-bold text-white">
-                  {filtered ? '3' : '40'} companies
-                </span>
-                <span
-                  className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition-colors duration-300 ${
-                    filtered
-                      ? 'border-mauve-magic bg-primary/20 text-mauve-magic'
-                      : 'border-white/15 text-ink-300'
-                  }`}
-                >
-                  Industry: SaaS
-                </span>
-              </div>
-              <table data-testid="hero-companies-table" className="w-full text-left text-xs">
-                <thead>
-                  <tr className="text-[10px] uppercase tracking-wide text-ink-300">
-                    <th className="pb-2 font-bold">Company</th>
-                    <th className="pb-2 font-bold">Industry</th>
-                    <th className="pb-2 font-bold">Headcount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <CompanyRow name="Drift Labs" industry="SaaS" headcount="51–200" />
-                  <CompanyRow name="Atlas Labs" industry="SaaS" headcount="201–500" />
-                  <CompanyRow
-                    name="Halo Labs"
-                    industry="Fintech"
-                    headcount="11–50"
-                    dim={filtered}
-                  />
-                  <CompanyRow name="Nova Labs" industry="SaaS" headcount="51–200" />
-                </tbody>
-              </table>
-            </div>
-          </ScreenFade>
-
-          {LIVE.sequenceSending && (
-            <ScreenFade active={screen === 'sequences'}>
-              <div className="p-5">
-                <p className="text-xs font-bold text-white">Q3 outbound &mdash; Marketing leaders</p>
-                <p className="mt-0.5 text-[11px] text-ink-300">41 enrolled &middot; Active</p>
-                <div className="mt-6 flex flex-col">
-                  {[
-                    { label: 'Intro email', detail: 'Email · day 1' },
-                    { label: 'Wait 3 days', detail: null },
-                    { label: 'Follow-up', detail: 'Email · day 4' },
-                  ].map((step, i) => (
-                    <div key={step.label} className="flex gap-3">
-                      <div className="flex flex-col items-center">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-action text-[11px] font-bold text-white">
-                          {i + 1}
-                        </span>
-                        {i < 2 && <span className="my-1 h-9 w-px bg-white/10" />}
-                      </div>
-                      <div className="pb-7">
-                        <p className="text-xs font-semibold text-white">{step.label}</p>
-                        {step.detail && <p className="text-[11px] text-ink-300">{step.detail}</p>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </ScreenFade>
-          )}
-
-          <ScreenFade active={screen === 'credits'}>
-            <div className="p-5">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-ink-300">Balance</p>
-              <p className="mt-1 text-4xl font-extrabold tabular-nums text-white">98 credits</p>
-              <div className="mt-6 flex flex-col gap-2.5 border-t border-white/10 pt-4">
-                {[
-                  { label: 'Monthly grant', delta: '+100', tone: 'text-emerald-400' },
-                  { label: 'Reveal · Avery Kowalski', delta: '−2', tone: 'text-ink-300' },
-                ].map((e) => (
-                  <div key={e.label} className="flex items-center justify-between text-xs">
-                    <span className="text-ink-300">{e.label}</span>
-                    <span className={`font-bold tabular-nums ${e.tone}`}>{e.delta}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </ScreenFade>
+          <Layer
+            active={screen === 'logo'}
+            className="flex flex-col items-center justify-center gap-4 p-4"
+          >
+            <Logo className="h-9 w-auto" />
+            <p className="font-heading text-lg font-semibold text-text">Start For Free</p>
+          </Layer>
         </div>
-
-        {/* Cursor + glow trail + click particles */}
-        <div
-          className="pointer-events-none absolute z-10 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 blur-xl transition-all duration-[1100ms] ease-out"
-          style={{
-            left: cursorPos.left,
-            top: cursorPos.top,
-            opacity: cursorVisible ? 0.5 : 0,
-            background: 'radial-gradient(circle, rgba(197,82,255,0.9), transparent 70%)',
-          }}
-        />
-        <div
-          className="pointer-events-none absolute z-10 transition-all duration-700 ease-out"
-          style={{
-            left: cursorPos.left,
-            top: cursorPos.top,
-            opacity: cursorVisible ? 1 : 0,
-            transform: `translate(-4px, -2px) scale(${clicking ? 0.85 : 1})`,
-          }}
-        >
-          <Cursor />
-          {clicking && (
-            <>
-              <span className="absolute -inset-2 animate-ping rounded-full bg-white/30" />
-              <ParticleBurst key={phase} />
-            </>
-          )}
-        </div>
-
-        {/* Logo / CTA screen */}
-        <div
-          className="absolute inset-0 flex flex-col items-center justify-center gap-5 transition-opacity duration-700"
-          style={{ opacity: phase === 'logo' ? 1 : 0, pointerEvents: 'none' }}
-        >
-          <img
-            src="/logos/datapit-mark-white.svg"
-            alt=""
-            className="h-16 w-16"
-            style={{ filter: 'drop-shadow(0 0 24px rgba(197,82,255,0.6))' }}
-          />
-          <p className="text-xl font-extrabold tracking-tight text-white">Start For Free</p>
-        </div>
-      </div>
+      </ProductFrame>
     </div>
   );
 }
 
-function ScreenFade({ active, children }) {
+// Under reduced motion the tour never plays, so there is nothing to pause.
+function PauseButton({ paused, onToggle }) {
+  const Icon = paused ? Play : Pause;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={paused ? 'Play the walkthrough' : 'Pause the walkthrough'}
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-hover hover:text-text motion-reduce:hidden"
+    >
+      <Icon className="h-4 w-4" aria-hidden="true" />
+    </button>
+  );
+}
+
+// One screen of the stack: the outgoing one goes at once, the incoming one
+// fades in, so two screens never show through each other.
+function Layer({ active, className, children }) {
   return (
     <div
-      className="absolute inset-x-0 top-[46px] bottom-0 transition-opacity duration-500"
-      style={{ opacity: active ? 1 : 0, pointerEvents: 'none' }}
+      className={cn(
+        'col-start-1 row-start-1 min-w-0 transition-opacity duration-200',
+        !active && 'invisible opacity-0',
+        className,
+      )}
     >
       {children}
     </div>
   );
 }
 
-function PersonRow({
-  name,
-  title,
-  company,
-  email,
-  state,
-  listState = 'idle',
-  showListAction = false,
-}) {
-  return (
-    <tr className="border-t border-white/5">
-      <td className="py-2.5 pr-2">
-        <p className="font-semibold text-white">{name}</p>
-        <p className="text-[10px] text-ink-300">{title}</p>
-      </td>
-      <td className="py-2.5 pr-2 text-ink-300">{company}</td>
-      <td className="py-2.5 pr-2">
-        {state === 'revealed' && <span className="text-white">{email}</span>}
-        {state === 'masked' && (
-          <span className="rounded-md border border-white/15 px-2 py-1 text-[10px] font-bold text-mauve-magic">
-            Reveal
-          </span>
-        )}
-        {state === 'revealing' && (
-          <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-mauve-magic border-t-transparent" />
-        )}
-      </td>
-      <td className="py-2.5 text-right">
-        {showListAction && (
-          <span
-            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold transition-all duration-300 ${
-              listState === 'added'
-                ? 'border-emerald-400/40 text-emerald-400'
-                : 'border-white/15 text-mauve-magic'
-            } ${listState === 'adding' ? 'scale-90' : 'scale-100'}`}
-          >
-            {listState === 'added' ? '✓ Added' : '+ List'}
-          </span>
-        )}
-      </td>
-    </tr>
-  );
-}
-
-function CompanyRow({ name, industry, headcount, dim = false }) {
-  return (
-    <tr
-      className="border-t border-white/5 transition-opacity duration-300"
-      style={{ opacity: dim ? 0.3 : 1 }}
-    >
-      <td className="py-2.5 pr-2 font-semibold text-white">{name}</td>
-      <td className="py-2.5 pr-2 text-ink-300">{industry}</td>
-      <td className="py-2.5 tabular-nums text-ink-300">{headcount}</td>
-    </tr>
-  );
-}
-
-function FloatingMinusOne() {
-  return <span className="animate-[float-up_1.4s_ease-out_1] text-emerald-400">&minus;2</span>;
-}
-
-const PARTICLE_VECTORS = [
-  [18, -14],
-  [-16, -16],
-  [20, 10],
-  [-18, 8],
-  [4, -22],
-  [-4, 20],
-];
-
-function ParticleBurst() {
+function PeopleScreen({ phase, revealed }) {
+  const focus = phase !== 'people' && phase !== 'added-to-list' && phase !== 'to-companies';
+  const state = revealed ? 'revealed' : phase === 'click-reveal' ? 'revealing' : 'masked';
+  const added = phaseIsAfter(phase, 'click-list');
   return (
     <>
-      {PARTICLE_VECTORS.map(([dx, dy], i) => (
-        <span
-          key={i}
-          className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full bg-mauve-magic animate-[particle-burst_650ms_ease-out_forwards]"
-          style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }}
-        />
-      ))}
+      <PreviewHeader title="Find people" subtitle="122 people">
+        <SortControl />
+      </PreviewHeader>
+      <Toolbar placeholder="Search by name or title…" />
+      <PeopleTable
+        data-testid="hero-people-table"
+        rows={PEOPLE.map((person) =>
+          person.name === REVEALED_PERSON
+            ? { ...person, state, focus, list: added ? 'added' : 'idle' }
+            : person,
+        )}
+      />
     </>
   );
 }
 
-function Cursor() {
+const phaseIsAfter = (phase, other) => indexOfPhase(phase) > indexOfPhase(other);
+
+function CompaniesScreen({ phase }) {
+  const filtered = phaseIsAfter(phase, 'click-facet');
+  const pressed = phase === 'move-to-facet' || phase === 'click-facet';
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="white" stroke="black" strokeWidth="1">
-      <path d="M4 2l14 8-6 1.5L14 20l-3-6.5L4 16V2z" />
-    </svg>
+    <>
+      <PreviewHeader title="Find companies" subtitle={filtered ? '3 companies' : '40 companies'}>
+        <SortControl />
+      </PreviewHeader>
+      <Toolbar placeholder="Search by company name…" filters={filtered ? 1 : 0}>
+        <span
+          className={cn(
+            'flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 text-[13px] font-semibold transition-colors duration-150',
+            filtered
+              ? 'border-primary bg-primary/10 text-primary'
+              : 'border-control-border/70 bg-surface-elevated text-text',
+            pressed && 'bg-surface-hover',
+          )}
+        >
+          {filtered ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+          <span>Industry: SaaS</span>
+        </span>
+      </Toolbar>
+      <PreviewCard>
+        <table data-testid="hero-companies-table" className="w-full text-left">
+          <thead>
+            <tr>
+              <th className={thClass}>Name</th>
+              <th className={thClass}>Industry</th>
+              <th className={thClass}>Employees</th>
+              <th className={cn(thClass, 'hidden [@container_(min-width:560px)]:table-cell')} />
+            </tr>
+          </thead>
+          <tbody>
+            {COMPANIES.map((company) => (
+              <CompanyRow
+                key={company.name}
+                {...company}
+                dim={filtered && company.industry !== 'SaaS'}
+              />
+            ))}
+          </tbody>
+        </table>
+      </PreviewCard>
+    </>
+  );
+}
+
+function CompanyRow({ name, industry, employees, dim }) {
+  return (
+    <tr
+      className={cn(trClass, 'transition-opacity duration-200')}
+      style={{ opacity: dim ? 0.3 : 1 }}
+    >
+      <td className={tdClass}>
+        <span className="flex h-9 items-center gap-2.5 font-semibold text-text">
+          <span className={TILE}>
+            <LetterAvatar name={name} size="md" square />
+          </span>
+          <span className="whitespace-nowrap">{name}</span>
+        </span>
+      </td>
+      <td className={tdClass}>
+        <PreviewPill>{industry}</PreviewPill>
+      </td>
+      <td className={cn(tdClass, 'whitespace-nowrap tabular-nums text-text-muted')}>{employees}</td>
+      <td className={cn(tdClass, 'hidden text-right [@container_(min-width:560px)]:table-cell')}>
+        <PreviewButton icon={Plus}>Save</PreviewButton>
+      </td>
+    </tr>
+  );
+}
+
+function SortControl() {
+  return (
+    <PreviewButton icon={ArrowUpDown} className="hidden [@container_(min-width:560px)]:inline-flex">
+      Relevance
+      <ChevronDown className="h-3.5 w-3.5 text-text-muted" />
+    </PreviewButton>
+  );
+}
+
+function Toolbar({ placeholder, filters = 0, children }) {
+  return (
+    <div className="my-3 flex items-center gap-2">
+      <PreviewButton icon={SlidersHorizontal} size="md">
+        <FiltersLabel />
+        {filters > 0 && (
+          <span className="rounded-full bg-primary px-1.5 tabular-nums leading-5 text-on-primary">
+            {formatCount(filters)}
+          </span>
+        )}
+      </PreviewButton>
+      {children}
+      {/* A narrow frame has room for the filter chip or the search box. */}
+      <PreviewSearch
+        placeholder={placeholder}
+        className={cn('flex-1', children && 'hidden [@container_(min-width:440px)]:flex')}
+      />
+    </div>
   );
 }

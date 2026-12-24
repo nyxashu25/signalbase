@@ -2,181 +2,221 @@
 @tailwind components;
 @tailwind utilities;
 
-/* DataPit design tokens — see DataPit_Design_Language/DESIGN_LANGUAGE.md.
-   Light is the default surface; [data-theme='dark'] overrides for the
-   dark-mode expression described in section 14.
+/* DataPit design tokens: "Intelligent Violet" (docs/DESIGN.md).
 
-   Every semantic color is defined twice: as a hex (`--dp-primary`) for
-   plain CSS, and as a space-separated RGB triplet (`--dp-primary-rgb`) that
-   tailwind.config.js wraps in rgb(... / <alpha-value>) — that second form
-   is what lets `bg-primary/10`, `ring-focus/25` etc. actually work. A
-   bare `var(--hex)` color can't take a Tailwind opacity modifier; the class
-   is silently dropped. Keep both in sync when you touch a theme. */
+   Light first: white and lavender surfaces, dark ink text, violet for
+   actions. Every semantic color is defined twice: as a hex (`--dp-primary`)
+   for plain CSS, and as a space-separated RGB triplet (`--dp-primary-rgb`)
+   that tailwind.config.js wraps in rgb(... / <alpha-value>). The second form
+   is what lets `bg-primary/10`, `ring-focus/25` etc. work: a bare var(--hex)
+   can't take a Tailwind opacity modifier and the class is silently dropped.
+   Keep both in sync when you touch a theme.
+
+   Every text token passes WCAG AA (4.5:1) on every surface token of its
+   theme; `control-border` passes 3:1. `on-primary` is the text color on a
+   `primary` fill: white in light mode, ink in dark mode. `color-scheme` makes
+   native scrollbars, checkboxes and pickers follow the same theme. */
 :root {
-  --dp-indigo: #440066;
-  --dp-indigo-2: #610091;
-  --dp-royal-violet: #7c00ba;
-  --dp-dark-violet: #9400de;
-  --dp-purple-x11: #aa00ff;
-  --dp-hyper-magenta: #be3dff;
-  --dp-neon-violet: #c552ff;
-  --dp-mauve-magic: #cf70ff;
-  --dp-mauve: #dd99ff;
-  --dp-mauve-2: #e7b3ff;
-
-  --dp-ink-950: #110019;
-  --dp-ink-900: #180022;
-  --dp-ink-800: #250031;
-  --dp-ink-700: #3a2442;
-  --dp-ink-600: #5b4963;
-  --dp-ink-500: #75647c;
-  --dp-ink-300: #baafc0;
-  --dp-ink-200: #d9d1dd;
-  --dp-ink-100: #eee9f1;
-  --dp-ink-50: #faf7fb;
-
+  color-scheme: light;
   --dp-bg: #ffffff;
   --dp-bg-rgb: 255 255 255;
   --dp-surface: #faf7fb;
   --dp-surface-rgb: 250 247 251;
+  --dp-surface-tint: #f5edfc;
+  --dp-surface-tint-rgb: 245 237 252;
   --dp-surface-elevated: #ffffff;
   --dp-surface-elevated-rgb: 255 255 255;
   --dp-surface-hover: #f3eef6;
   --dp-surface-hover-rgb: 243 238 246;
-  --dp-surface-sunken: #f5f2f7;
-  --dp-surface-sunken-rgb: 245 242 247;
+  --dp-surface-sunken: #f0e8f5;
+  --dp-surface-sunken-rgb: 240 232 245;
   --dp-text: #180022;
   --dp-text-rgb: 24 0 34;
   --dp-text-muted: #5b4963;
   --dp-text-muted-rgb: 91 73 99;
   --dp-border: #e6ddeb;
   --dp-border-rgb: 230 221 235;
+  --dp-control-border: #8b7795;
+  --dp-control-border-rgb: 139 119 149;
   --dp-primary: #7c00ba;
   --dp-primary-rgb: 124 0 186;
   --dp-primary-hover: #610091;
   --dp-primary-hover-rgb: 97 0 145;
+  --dp-on-primary: #ffffff;
+  --dp-on-primary-rgb: 255 255 255;
   --dp-accent: #aa00ff;
   --dp-accent-rgb: 170 0 255;
-  --dp-focus: #c552ff;
-  --dp-focus-rgb: 197 82 255;
+  --dp-focus: #7c00ba;
+  --dp-focus-rgb: 124 0 186;
+  --dp-success: #146b49;
+  --dp-success-rgb: 20 107 73;
+  --dp-warning: #805500;
+  --dp-warning-rgb: 128 85 0;
+  --dp-danger: #b42318;
+  --dp-danger-rgb: 180 35 24;
 
-  --dp-gradient-action: linear-gradient(
-    135deg,
-    var(--dp-dark-violet),
-    var(--dp-purple-x11) 48%,
-    var(--dp-hyper-magenta)
-  );
+  /* The brand ramp, for approved artwork only (the press kit's sample). */
   --dp-gradient-brand: linear-gradient(
     135deg,
-    var(--dp-indigo-2) 0%,
-    var(--dp-royal-violet) 28%,
-    var(--dp-purple-x11) 55%,
-    var(--dp-hyper-magenta) 76%,
-    var(--dp-mauve-magic) 100%
+    #610091 0%,
+    #7c00ba 28%,
+    #aa00ff 55%,
+    #be3dff 76%,
+    #cf70ff 100%
   );
 
   /* Radii are tokens too (tailwind.config.js reads these) so the dense
-     in-app shell can run tighter corners than the editorial marketing site
-     without touching a single component class. */
+     in-app shell can run tighter corners than the marketing site without
+     touching a single component class. md = controls, lg = cards. */
   --dp-radius-sm: 8px;
-  --dp-radius-md: 12px;
-  --dp-radius-lg: 16px;
-  --dp-radius-xl: 24px;
+  --dp-radius-md: 10px;
+  --dp-radius-lg: 14px;
+  --dp-radius-xl: 16px;
 }
 
 /* Auto: follows the OS/browser preference when the user hasn't picked an
-   explicit theme (see useTheme.js — [data-theme] is only ever stamped once
+   explicit theme (see useTheme.js: [data-theme] is only ever stamped once
    someone overrides the default via ThemeToggle). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --dp-bg: #0a0011;
-    --dp-bg-rgb: 10 0 17;
-    --dp-surface: #14001d;
-    --dp-surface-rgb: 20 0 29;
-    --dp-surface-elevated: #1d002a;
-    --dp-surface-elevated-rgb: 29 0 42;
-    --dp-surface-hover: #26063a;
-    --dp-surface-hover-rgb: 38 6 58;
-    --dp-surface-sunken: #0f0018;
-    --dp-surface-sunken-rgb: 15 0 24;
+    color-scheme: dark;
+    --dp-bg: #110019;
+    --dp-bg-rgb: 17 0 25;
+    --dp-surface: #180022;
+    --dp-surface-rgb: 24 0 34;
+    --dp-surface-tint: #250031;
+    --dp-surface-tint-rgb: 37 0 49;
+    --dp-surface-elevated: #1e0029;
+    --dp-surface-elevated-rgb: 30 0 41;
+    --dp-surface-hover: #2b0a38;
+    --dp-surface-hover-rgb: 43 10 56;
+    --dp-surface-sunken: #0c0012;
+    --dp-surface-sunken-rgb: 12 0 18;
     --dp-text: #ffffff;
     --dp-text-rgb: 255 255 255;
-    --dp-text-muted: #baafc0;
-    --dp-text-muted-rgb: 186 175 192;
-    --dp-border: #3c1551;
-    --dp-border-rgb: 60 21 81;
-    --dp-primary: #aa00ff;
-    --dp-primary-rgb: 170 0 255;
-    --dp-primary-hover: #be3dff;
-    --dp-primary-hover-rgb: 190 61 255;
+    --dp-text-muted: #d8c8e0;
+    --dp-text-muted-rgb: 216 200 224;
+    --dp-border: #48354f;
+    --dp-border-rgb: 72 53 79;
+    --dp-control-border: #9d85a9;
+    --dp-control-border-rgb: 157 133 169;
+    --dp-primary: #cf70ff;
+    --dp-primary-rgb: 207 112 255;
+    --dp-primary-hover: #dd99ff;
+    --dp-primary-hover-rgb: 221 153 255;
+    --dp-on-primary: #180022;
+    --dp-on-primary-rgb: 24 0 34;
     --dp-accent: #cf70ff;
     --dp-accent-rgb: 207 112 255;
-    --dp-focus: #c552ff;
-    --dp-focus-rgb: 197 82 255;
+    --dp-focus: #cf70ff;
+    --dp-focus-rgb: 207 112 255;
+    --dp-success: #72dbaa;
+    --dp-success-rgb: 114 219 170;
+    --dp-warning: #f5c56f;
+    --dp-warning-rgb: 245 197 111;
+    --dp-danger: #ff9a91;
+    --dp-danger-rgb: 255 154 145;
   }
 }
 
 /* Explicit override, either direction, always wins over the OS preference. */
 [data-theme='dark'] {
-  --dp-bg: #0a0011;
-  --dp-bg-rgb: 10 0 17;
-  --dp-surface: #14001d;
-  --dp-surface-rgb: 20 0 29;
-  --dp-surface-elevated: #1d002a;
-  --dp-surface-elevated-rgb: 29 0 42;
-  --dp-surface-hover: #26063a;
-  --dp-surface-hover-rgb: 38 6 58;
-  --dp-surface-sunken: #0f0018;
-  --dp-surface-sunken-rgb: 15 0 24;
+  color-scheme: dark;
+  --dp-bg: #110019;
+  --dp-bg-rgb: 17 0 25;
+  --dp-surface: #180022;
+  --dp-surface-rgb: 24 0 34;
+  --dp-surface-tint: #250031;
+  --dp-surface-tint-rgb: 37 0 49;
+  --dp-surface-elevated: #1e0029;
+  --dp-surface-elevated-rgb: 30 0 41;
+  --dp-surface-hover: #2b0a38;
+  --dp-surface-hover-rgb: 43 10 56;
+  --dp-surface-sunken: #0c0012;
+  --dp-surface-sunken-rgb: 12 0 18;
   --dp-text: #ffffff;
   --dp-text-rgb: 255 255 255;
-  --dp-text-muted: #baafc0;
-  --dp-text-muted-rgb: 186 175 192;
-  --dp-border: #3c1551;
-  --dp-border-rgb: 60 21 81;
-  --dp-primary: #aa00ff;
-  --dp-primary-rgb: 170 0 255;
-  --dp-primary-hover: #be3dff;
-  --dp-primary-hover-rgb: 190 61 255;
+  --dp-text-muted: #d8c8e0;
+  --dp-text-muted-rgb: 216 200 224;
+  --dp-border: #48354f;
+  --dp-border-rgb: 72 53 79;
+  --dp-control-border: #9d85a9;
+  --dp-control-border-rgb: 157 133 169;
+  --dp-primary: #cf70ff;
+  --dp-primary-rgb: 207 112 255;
+  --dp-primary-hover: #dd99ff;
+  --dp-primary-hover-rgb: 221 153 255;
+  --dp-on-primary: #180022;
+  --dp-on-primary-rgb: 24 0 34;
   --dp-accent: #cf70ff;
   --dp-accent-rgb: 207 112 255;
-  --dp-focus: #c552ff;
-  --dp-focus-rgb: 197 82 255;
+  --dp-focus: #cf70ff;
+  --dp-focus-rgb: 207 112 255;
+  --dp-success: #72dbaa;
+  --dp-success-rgb: 114 219 170;
+  --dp-warning: #f5c56f;
+  --dp-warning-rgb: 245 197 111;
+  --dp-danger: #ff9a91;
+  --dp-danger-rgb: 255 154 145;
 }
 
 /* -------------------------------------------------------------------------
-   App shell (everything under /app) — a neutral, near-monochrome surface
-   palette with purple kept strictly as the accent, per docs/UX-ROADMAP.md.
-   Scoped as a class override rather than a second theme so the marketing
-   site, Login, and the admin panel keep their purple-ink look untouched;
-   the same three-block light / OS-dark / explicit-dark structure as the
-   root tokens above.
+   Deep plum: the one dark section on an otherwise light page (the footer,
+   the closing call to action). It re-points the same tokens, so anything
+   token-driven inside it (buttons, links, focus rings) is readable without a
+   second set of classes. The same in both themes.
+   ------------------------------------------------------------------------- */
+.theme-plum {
+  color-scheme: dark;
+  --dp-bg: #250031;
+  --dp-bg-rgb: 37 0 49;
+  --dp-surface: #2f093d;
+  --dp-surface-rgb: 47 9 61;
+  --dp-surface-tint: #360e46;
+  --dp-surface-tint-rgb: 54 14 70;
+  --dp-surface-elevated: #2f093d;
+  --dp-surface-elevated-rgb: 47 9 61;
+  --dp-surface-hover: #40164f;
+  --dp-surface-hover-rgb: 64 22 79;
+  --dp-surface-sunken: #1c0026;
+  --dp-surface-sunken-rgb: 28 0 38;
+  --dp-text: #ffffff;
+  --dp-text-rgb: 255 255 255;
+  --dp-text-muted: #d8c8e0;
+  --dp-text-muted-rgb: 216 200 224;
+  --dp-border: #573f61;
+  --dp-border-rgb: 87 63 97;
+  --dp-control-border: #9d85a9;
+  --dp-control-border-rgb: 157 133 169;
+  --dp-primary: #cf70ff;
+  --dp-primary-rgb: 207 112 255;
+  --dp-primary-hover: #dd99ff;
+  --dp-primary-hover-rgb: 221 153 255;
+  --dp-on-primary: #180022;
+  --dp-on-primary-rgb: 24 0 34;
+  --dp-accent: #cf70ff;
+  --dp-accent-rgb: 207 112 255;
+  --dp-focus: #cf70ff;
+  --dp-focus-rgb: 207 112 255;
+  --dp-success: #72dbaa;
+  --dp-success-rgb: 114 219 170;
+  --dp-warning: #f5c56f;
+  --dp-warning-rgb: 245 197 111;
+  --dp-danger: #ff9a91;
+  --dp-danger-rgb: 255 154 145;
+
+  background-color: var(--dp-bg);
+  color: var(--dp-text);
+}
+
+/* -------------------------------------------------------------------------
+   App shell (everything under /app): the same palette, set a little denser.
+   The canvas is off-white so white cards and tables stand out on it, corners
+   are tighter and text is 14px.
    ------------------------------------------------------------------------- */
 .app-shell {
-  --dp-bg: #f6f6f7;
-  --dp-bg-rgb: 246 246 247;
-  --dp-surface: #f6f6f7;
-  --dp-surface-rgb: 246 246 247;
-  --dp-surface-elevated: #ffffff;
-  --dp-surface-elevated-rgb: 255 255 255;
-  --dp-surface-hover: #efeff1;
-  --dp-surface-hover-rgb: 239 239 241;
-  --dp-surface-sunken: #ededf0;
-  --dp-surface-sunken-rgb: 237 237 240;
-  --dp-text: #141417;
-  --dp-text-rgb: 20 20 23;
-  --dp-text-muted: #6b6b75;
-  --dp-text-muted-rgb: 107 107 117;
-  --dp-border: #e4e4e8;
-  --dp-border-rgb: 228 228 232;
-  --dp-primary: #7c00ba;
-  --dp-primary-rgb: 124 0 186;
-  --dp-primary-hover: #610091;
-  --dp-primary-hover-rgb: 97 0 145;
-  --dp-accent: #9400de;
-  --dp-accent-rgb: 148 0 222;
-  --dp-focus: #aa00ff;
-  --dp-focus-rgb: 170 0 255;
+  --dp-bg: #faf7fb;
+  --dp-bg-rgb: 250 247 251;
 
   --dp-radius-sm: 6px;
   --dp-radius-md: 8px;
@@ -188,64 +228,62 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .app-shell {
-    --dp-bg: #0b0b0d;
-    --dp-bg-rgb: 11 11 13;
-    --dp-surface: #0b0b0d;
-    --dp-surface-rgb: 11 11 13;
-    --dp-surface-elevated: #151518;
-    --dp-surface-elevated-rgb: 21 21 24;
-    --dp-surface-hover: #1c1c20;
-    --dp-surface-hover-rgb: 28 28 32;
-    --dp-surface-sunken: #101013;
-    --dp-surface-sunken-rgb: 16 16 19;
-    --dp-text: #f4f4f6;
-    --dp-text-rgb: 244 244 246;
-    --dp-text-muted: #9b9ba6;
-    --dp-text-muted-rgb: 155 155 166;
-    --dp-border: #26262b;
-    --dp-border-rgb: 38 38 43;
-    --dp-primary: #b44dff;
-    --dp-primary-rgb: 180 77 255;
-    --dp-primary-hover: #c77aff;
-    --dp-primary-hover-rgb: 199 122 255;
-    --dp-accent: #cf70ff;
-    --dp-accent-rgb: 207 112 255;
-    --dp-focus: #c552ff;
-    --dp-focus-rgb: 197 82 255;
+    --dp-bg: #110019;
+    --dp-bg-rgb: 17 0 25;
+    --dp-surface: #110019;
+    --dp-surface-rgb: 17 0 25;
+    --dp-surface-elevated: #180022;
+    --dp-surface-elevated-rgb: 24 0 34;
+    --dp-surface-hover: #250031;
+    --dp-surface-hover-rgb: 37 0 49;
   }
 }
 
 [data-theme='dark'] .app-shell {
-  --dp-bg: #0b0b0d;
-  --dp-bg-rgb: 11 11 13;
-  --dp-surface: #0b0b0d;
-  --dp-surface-rgb: 11 11 13;
-  --dp-surface-elevated: #151518;
-  --dp-surface-elevated-rgb: 21 21 24;
-  --dp-surface-hover: #1c1c20;
-  --dp-surface-hover-rgb: 28 28 32;
-  --dp-surface-sunken: #101013;
-  --dp-surface-sunken-rgb: 16 16 19;
-  --dp-text: #f4f4f6;
-  --dp-text-rgb: 244 244 246;
-  --dp-text-muted: #9b9ba6;
-  --dp-text-muted-rgb: 155 155 166;
-  --dp-border: #26262b;
-  --dp-border-rgb: 38 38 43;
-  --dp-primary: #b44dff;
-  --dp-primary-rgb: 180 77 255;
-  --dp-primary-hover: #c77aff;
-  --dp-primary-hover-rgb: 199 122 255;
-  --dp-accent: #cf70ff;
-  --dp-accent-rgb: 207 112 255;
-  --dp-focus: #c552ff;
-  --dp-focus-rgb: 197 82 255;
+  --dp-bg: #110019;
+  --dp-bg-rgb: 17 0 25;
+  --dp-surface: #110019;
+  --dp-surface-rgb: 17 0 25;
+  --dp-surface-elevated: #180022;
+  --dp-surface-elevated-rgb: 24 0 34;
+  --dp-surface-hover: #250031;
+  --dp-surface-hover-rgb: 37 0 49;
+}
+
+html {
+  /* Room for the sticky nav above #anchors. */
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  font-family: 'Montserrat Variable', 'Montserrat', 'Avenir Next', Arial, sans-serif;
+  font-family: 'Inter Variable', Inter, system-ui, Arial, sans-serif;
   background: var(--dp-bg);
   color: var(--dp-text);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Montserrat Variable', Montserrat, 'Avenir Next', Arial, sans-serif;
+    text-wrap: balance;
+  }
+
+  /* A visible focus ring for everything that doesn't set its own. */
+  :focus-visible {
+    outline: 2px solid var(--dp-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 /* Native checkboxes inside the app shell pick up the accent instead of the
@@ -281,60 +319,6 @@ body {
   display: inline-block;
 }
 
-@keyframes float-up {
-  0% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-}
-
-@keyframes particle-burst {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--dx), var(--dy)) scale(0.2);
-    opacity: 0;
-  }
-}
-
-@keyframes ambient-tilt {
-  0%,
-  100% {
-    transform: rotateY(-2.5deg) rotateX(1.2deg);
-  }
-  50% {
-    transform: rotateY(2.5deg) rotateX(-1.2deg);
-  }
-}
-
-/* Marketing marquee ticker (components/marketing/Marquee.jsx) — the track
-   holds two identical copies of its content, so sliding exactly -50% and
-   looping reads as one seamless, infinite band. Paused entirely under
-   reduced motion (the first copy alone still shows every item). */
-@keyframes marquee-slide {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none !important;
-  }
-}
-
 /* In-app micro-entrances (tooltips, toasts, popovers). Deliberately short and
    subtle — tool chrome should feel instant, not animated. */
 @keyframes dp-pop-in {
@@ -367,227 +351,6 @@ body {
   .dp-pop-in,
   .dp-slide-in-right {
     animation: none;
-  }
-}
-
-/* Hollow display type for the editorial numbered chapters on the marketing
-   Home — stroke only, no fill, like the oversized index numbers on the
-   reference sites this borrows from. */
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(170, 0, 255, 0.45);
-}
-
-/* -------------------------------------------------------------------------
-   The Signal Book — the marketing site's storybook world
-   (components/marketing/Story*.jsx, SignalRiver.jsx, Hero3DMark.jsx).
-
-   The whole public site is one deep-indigo canvas ("the pit", per
-   DESIGN_LANGUAGE.md's brand idea): the WebGL Signal World flown through
-   behind the content (components/marketing/SignalWorld.jsx + world/), over
-   the CSS ground and 2D signal river that stand in for it when WebGL is
-   off. Sections declare a tone: `deep` sections are transparent so the
-   world shows through; readable pages are floating `story-glass` cards —
-   near-opaque in light mode, a smoked translucent pane in dark mode — inset
-   from the viewport edges so the world stays visible around them.
-   `story-surface` is the older full-bleed vellum page, kept for reuse.
-
-   The dark pane stays at ~0.78 so that even with a bloomed set piece right
-   behind it (the brightest end of the ramp, or white), muted body copy
-   keeps WCAG AA contrast. Eyebrows inside glass use `story-eyebrow`:
-   Royal Violet on the light pane, Mauve Magic on the dark one (Purple X11
-   falls to ~2–3:1 over a lit backdrop).
-   ------------------------------------------------------------------------- */
-:root {
-  --story-surface-alpha: 1;
-  --story-glass-alpha: 0.9;
-  --story-eyebrow: var(--dp-primary);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --story-surface-alpha: 0.86;
-    --story-glass-alpha: 0.78;
-    --story-eyebrow: var(--dp-accent);
-  }
-}
-[data-theme='dark'] {
-  --story-surface-alpha: 0.86;
-  --story-glass-alpha: 0.78;
-  --story-eyebrow: var(--dp-accent);
-}
-.story-eyebrow {
-  color: var(--story-eyebrow);
-}
-.story-surface {
-  background: rgb(var(--dp-bg-rgb) / var(--story-surface-alpha));
-}
-.story-glass {
-  border-radius: 28px;
-  border: 1px solid rgb(var(--dp-border-rgb));
-  background: rgb(var(--dp-bg-rgb) / var(--story-glass-alpha));
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: 0 30px 80px rgba(17, 0, 25, 0.45);
-}
-/* Without a backdrop blur, a translucent pane over a moving 3D scene is
-   hard to read — go (nearly) solid instead. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .story-glass {
-    background: rgb(var(--dp-bg-rgb) / 0.96);
-  }
-}
-/* The low world tier (SignalWorld stamps it on <html>) has the tightest GPU
-   budget: re-blurring near-viewport-sized panes over a canvas that repaints
-   every frame is the cost to cut, so the panes go near-solid instead. */
-html[data-world-quality='low'] .story-glass {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: rgb(var(--dp-bg-rgb) / 0.94);
-}
-
-/* Covers clip their overflow without becoming a scroll container, so the
-   sticky "Drag to spin" hint inside them still sticks to the viewport.
-   Browsers without overflow: clip keep the hidden fallback. */
-.story-cover-clip {
-  overflow: hidden;
-  overflow: clip;
-}
-
-/* The cover headline's character split: a word never breaks between its
-   characters (every character is its own inline-block). */
-.story-char-word {
-  white-space: nowrap;
-}
-
-/* Hero drag-to-spin (SignalWorld routes drags on [data-world-grab] into the
-   3D mark): hold the grabbing hand for the whole drag, wherever it goes. */
-html[data-world-grabbing],
-html[data-world-grabbing] * {
-  cursor: grabbing !important;
-  user-select: none;
-}
-
-/* Extruded chapter numerals: a hollow front face (transparent fill + violet
-   stroke) over a stack of offset shadows that reads as the block's depth.
-   text-shadow paints behind the glyph, so the extrusion shows through the
-   transparent fill. */
-.story-numeral {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(207, 112, 255, 0.7);
-  text-shadow:
-    1px 1px 0 rgba(97, 0, 145, 0.95),
-    2px 2px 0 rgba(90, 0, 135, 0.9),
-    3px 3px 0 rgba(83, 0, 125, 0.85),
-    4px 4px 0 rgba(76, 0, 115, 0.8),
-    5px 5px 0 rgba(70, 0, 106, 0.75),
-    6px 6px 0 rgba(64, 0, 97, 0.7),
-    7px 7px 0 rgba(58, 0, 88, 0.65),
-    8px 8px 0 rgba(52, 0, 79, 0.6),
-    9px 9px 0 rgba(47, 0, 71, 0.55),
-    10px 10px 0 rgba(42, 0, 64, 0.5),
-    12px 14px 28px rgba(170, 0, 255, 0.28);
-}
-
-/* The narration voice of the book: Montserrat's italic 500 (self-hosted, see
-   main.jsx) against the bold uppercase chapter titles. */
-.story-narration {
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-/* Hero3DMark: the slow idle turn of the extruded mark, the orbit of the
-   signal nodes around it, and the float of the whole stage. All three stop
-   dead under reduced motion (the pointer parallax is skipped in JS). */
-@keyframes story-idle-turn {
-  0%,
-  100% {
-    transform: rotateY(-16deg) rotateX(6deg);
-  }
-  50% {
-    transform: rotateY(16deg) rotateX(-4deg);
-  }
-}
-@keyframes story-orbit {
-  from {
-    transform: rotateX(72deg) rotateZ(0deg);
-  }
-  to {
-    transform: rotateX(72deg) rotateZ(360deg);
-  }
-}
-@keyframes story-orbit-b {
-  from {
-    transform: rotateX(72deg) rotateY(28deg) rotateZ(0deg);
-  }
-  to {
-    transform: rotateX(72deg) rotateY(28deg) rotateZ(-360deg);
-  }
-}
-@keyframes story-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-12px);
-  }
-}
-@keyframes story-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.06);
-  }
-}
-.story-idle-turn {
-  animation: story-idle-turn 11s ease-in-out infinite;
-}
-.story-orbit {
-  animation: story-orbit 14s linear infinite;
-}
-.story-orbit-b {
-  animation: story-orbit-b 19s linear infinite;
-}
-.story-float {
-  animation: story-float 6s ease-in-out infinite;
-}
-.story-pulse {
-  animation: story-pulse 4s ease-in-out infinite;
-}
-/* IntroOverlay: the mark and narration settle in on the first frame. */
-@keyframes story-intro-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.story-intro-in {
-  animation: story-intro-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.preserve-3d {
-  transform-style: preserve-3d;
-}
-.backface-hidden {
-  backface-visibility: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .story-idle-turn,
-  .story-orbit,
-  .story-orbit-b,
-  .story-float,
-  .story-pulse,
-  .story-intro-in {
-    animation: none !important;
   }
 }
 
@@ -637,10 +400,8 @@ html[data-world-grabbing] * {
   border-bottom: 1px solid var(--dp-border);
 }
 .help-prose th {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--dp-text-muted);
 }
 .help-prose td:last-child,

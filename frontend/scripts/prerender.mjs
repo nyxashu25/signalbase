@@ -74,15 +74,17 @@ function toTag({ tag, attrs, text }) {
   const attrText = Object.entries(attrs)
     .map(([k, v]) => ` ${k}="${escapeHtml(v)}"`)
     .join('');
-  if (tag === 'script') return `<script${attrText} data-seo>${text.replace(/</g, '\\u003c')}</script>`;
+  if (tag === 'script')
+    return `<script${attrText} data-seo>${text.replace(/</g, '\\u003c')}</script>`;
   return `<${tag}${attrText} data-seo />`;
 }
 
-// The latin subset of the self-hosted Montserrat carries the first paint;
-// preloading it saves a round trip behind the stylesheet.
+// The latin subsets of the self-hosted fonts (Montserrat headings, Inter
+// body copy) carry the first paint; preloading them saves a round trip behind
+// the stylesheet.
 const fontPreloads = fs
   .readdirSync(path.join(dist, 'assets'))
-  .filter((f) => /^montserrat-latin-wght-normal-.*\.woff2$/.test(f))
+  .filter((f) => /^(montserrat|inter)-latin-wght-normal-.*\.woff2$/.test(f))
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`);
 
 function headHtml(meta, body) {

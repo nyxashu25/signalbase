@@ -5,17 +5,20 @@
 // labelled as an unverified guess everywhere it appears.
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CircleCheck, CircleHelp, TriangleAlert } from 'lucide-react';
 import { useFindEmailPublicMutation } from '../../../api/marketingApi.js';
 import { FREE_PLAN_MONTHLY_CREDITS } from '../../../data/plans.js';
 import { CREDIT_COSTS, formatCount } from '../../../data/facts.js';
 import {
   SIGNUP_PATH,
   SignupCta,
+  StatusTag,
   SubmitButton,
   ToolError,
   ToolField,
-  linkClass,
+  ToolPanel,
 } from './toolUi.jsx';
+import { TEXT_LINK } from '../../../components/marketing/textLink.js';
 
 const EMPTY = { firstName: '', lastName: '', domain: '' };
 
@@ -49,38 +52,24 @@ function validate(form) {
 
 const percent = (share) => `${Math.round(share * 100)}%`;
 
-function Pill({ tone, children }) {
-  const tones = {
-    success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-    warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-    neutral: 'bg-surface-sunken text-text-muted',
-  };
-  return (
-    <span
-      className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${tones[tone]}`}
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-      {children}
-    </span>
-  );
-}
-
 function Guess({ result, companyName }) {
   const { pattern, suggestion } = result;
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+    <div className="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/5 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Pill tone="warning">Unverified guess</Pill>
-        <span className="text-xs text-text-muted">Likely address, not checked</span>
+        <StatusTag tone="warning" icon={TriangleAlert}>
+          Unverified guess
+        </StatusTag>
+        <span className="text-sm text-text-muted">Likely address, not checked</span>
       </div>
-      <p className="break-all font-mono text-base font-bold text-text">{suggestion}</p>
-      <p className="text-sm leading-relaxed text-text-muted">
+      <p className="break-all font-mono text-lg font-semibold text-text">{suggestion}</p>
+      <p className="text-[15px] leading-relaxed text-text-muted">
         The most common format at {companyName} is{' '}
         <span className="font-mono text-text">{pattern.pattern}</span>, used by{' '}
         {percent(pattern.share)} of the {formatCount(pattern.sampleSize)} addresses at{' '}
         {result.domain} in DataPit. This guess applies it to the name you entered. Nobody has
         confirmed it, so{' '}
-        <Link to="/tools/email-verifier" className={linkClass}>
+        <Link to="/tools/email-verifier" className={TEXT_LINK}>
           run it through the free email verifier
         </Link>{' '}
         before you send.
@@ -99,15 +88,27 @@ function Result({ result, person }) {
   let heading;
   let body;
   if (hasMasked) {
-    pill = <Pill tone="success">In DataPit</Pill>;
+    pill = (
+      <StatusTag tone="success" icon={CircleCheck}>
+        In DataPit
+      </StatusTag>
+    );
     heading = `${person} at ${companyName} is in DataPit`;
     body = 'Here’s a masked preview of their work email. Sign up free to reveal the full address.';
   } else if (result.found) {
-    pill = <Pill tone="neutral">No email on file yet</Pill>;
+    pill = (
+      <StatusTag tone="neutral" icon={CircleHelp}>
+        No email on file yet
+      </StatusTag>
+    );
     heading = `${person} at ${companyName} is in DataPit`;
     body = 'We have this person, but no email address on file for them yet.';
   } else {
-    pill = <Pill tone="neutral">Not in DataPit yet</Pill>;
+    pill = (
+      <StatusTag tone="neutral" icon={CircleHelp}>
+        Not in DataPit yet
+      </StatusTag>
+    );
     heading = `${person} at ${companyName} isn’t in DataPit yet`;
     body = showGuess
       ? `We don’t have this person, but we know how ${companyName} formats its email addresses.`
@@ -115,18 +116,16 @@ function Result({ result, person }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface-elevated p-5 sm:p-6">
+    <div className="flex flex-col gap-5 rounded-lg border border-border p-4 sm:p-6">
       <div className="flex flex-col gap-2">
         {pill}
-        <h3 className="text-lg font-extrabold leading-snug text-text">{heading}</h3>
-        <p className="text-sm leading-relaxed text-text-muted">{body}</p>
+        <h3 className="text-card text-text">{heading}</h3>
+        <p className="text-[15px] leading-relaxed text-text-muted">{body}</p>
       </div>
       {hasMasked && (
         <p className="rounded-md border border-border bg-surface px-4 py-3">
-          <span className="block text-xs font-bold uppercase tracking-[0.16em] text-text-muted">
-            Masked email
-          </span>
-          <span className="mt-1 block break-all font-mono text-base font-bold text-text">
+          <span className="block text-sm font-medium text-text-muted">Masked email</span>
+          <span className="mt-1 block break-all font-mono text-lg font-semibold text-text">
             {result.maskedEmail}
           </span>
         </p>
@@ -134,6 +133,7 @@ function Result({ result, person }) {
       {showGuess && <Guess result={result} companyName={companyName} />}
       <SignupCta
         to={signupUrl}
+        variant={hasMasked ? 'hero' : 'secondary'}
         label={hasMasked ? 'Sign up to reveal' : 'Sign up free'}
         title={hasMasked ? 'Reveal the full address' : `Find contacts at ${companyName}`}
         text={
@@ -198,53 +198,45 @@ export function EmailFinderTool() {
   );
 
   return (
-    <section
-      aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-5 sm:p-7"
+    <ToolPanel
+      id={`${id}-title`}
+      title="Find someone’s work email"
+      text="Free, with no sign-up. We search DataPit’s database and show a masked match."
+      form={
+        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {field('firstName', 'First name', {
+              autoComplete: 'off',
+              maxLength: 100,
+              placeholder: 'Jane',
+            })}
+            {field('lastName', 'Last name', {
+              autoComplete: 'off',
+              maxLength: 100,
+              placeholder: 'Doe',
+            })}
+          </div>
+          {field('domain', 'Company domain', {
+            autoComplete: 'off',
+            autoCapitalize: 'none',
+            spellCheck: false,
+            maxLength: 255,
+            placeholder: 'acme.com',
+            hint: 'The company’s website. A URL or an email address at the company works too.',
+          })}
+          <div>
+            <SubmitButton busy={isLoading} busyLabel="Searching…">
+              Find email
+            </SubmitButton>
+          </div>
+        </form>
+      }
     >
-      <div>
-        <h2 id={`${id}-title`} className="text-xl font-extrabold text-text">
-          Find someone’s work email
-        </h2>
-        <p className="mt-1 text-sm text-text-muted">
-          Free, with no sign-up. We search DataPit’s database and show a masked match.
-        </p>
-      </div>
-      <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {field('firstName', 'First name', {
-            autoComplete: 'off',
-            maxLength: 100,
-            placeholder: 'Jane',
-          })}
-          {field('lastName', 'Last name', {
-            autoComplete: 'off',
-            maxLength: 100,
-            placeholder: 'Doe',
-          })}
-        </div>
-        {field('domain', 'Company domain', {
-          autoComplete: 'off',
-          autoCapitalize: 'none',
-          spellCheck: false,
-          maxLength: 255,
-          placeholder: 'acme.com',
-          hint: 'The company’s website. A URL or an email address at the company works too.',
-        })}
-        <div>
-          <SubmitButton busy={isLoading} busyLabel="Searching…">
-            Find email
-          </SubmitButton>
-        </div>
-      </form>
-
-      <div aria-live="polite" className="flex flex-col gap-4">
-        {isLoading && <p className="text-sm text-text-muted">Searching DataPit…</p>}
-        {!isLoading && error && (
-          <ToolError error={error} limitTitle="You’ve used today’s free searches." />
-        )}
-        {!isLoading && !error && data && <Result result={data} person={person} />}
-      </div>
-    </section>
+      {isLoading && <p className="text-[15px] text-text-muted">Searching DataPit…</p>}
+      {!isLoading && error && (
+        <ToolError error={error} limitTitle="You’ve used today’s free searches." />
+      )}
+      {!isLoading && !error && data && <Result result={data} person={person} />}
+    </ToolPanel>
   );
 }

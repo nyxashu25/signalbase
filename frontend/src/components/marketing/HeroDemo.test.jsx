@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, within, act } from '@testing-library/react';
+import { render, screen, within, act, fireEvent } from '@testing-library/react';
 import { HeroDemo } from './HeroDemo.jsx';
 import { LIVE } from '../../data/facts.js';
 
@@ -27,18 +27,31 @@ afterEach(() => {
 });
 
 describe('HeroDemo', () => {
-  it('starts on the login screen', () => {
+  it('starts on the People screen', () => {
     render(<HeroDemo />);
-    expect(screen.getByText('Sign in to your workspace')).toBeInTheDocument();
+    expect(screen.getByText('datapit.io/app/people')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-people-table')).toBeInTheDocument();
+  });
+
+  it('holds the current screen while paused, and plays on afterwards', () => {
+    render(<HeroDemo />);
+    advanceBy(100);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the walkthrough' }));
+    advanceBy(60000);
+    expect(screen.getByText('datapit.io/app/people')).toBeInTheDocument();
+    expect(screen.queryByText('+ List')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Play the walkthrough' }));
+    advanceBy(7200);
+    expect(screen.getByText('datapit.io/app/companies')).toBeInTheDocument();
   });
 
   it('reaches the companies screen and shows the industry filter chip', () => {
     render(<HeroDemo />);
-    // login(1800) + login-click(450) + people(1300) + move-to-reveal(900) +
-    // click-reveal(500) + revealed(1300) + move-to-list(700) +
-    // click-list(450) + added-to-list(1600) + to-companies(400) = 9400ms
-    // is the start of "companies"; +50 lands just inside it.
-    advanceBy(9450);
+    // people(1300) + move-to-reveal(900) + click-reveal(500) +
+    // revealed(1300) + move-to-list(700) + click-list(450) +
+    // added-to-list(1600) + to-companies(400) = 7150ms is the start of
+    // "companies"; +50 lands just inside it.
+    advanceBy(7200);
     expect(screen.getByText('40 companies')).toBeInTheDocument();
     expect(screen.getByText('Industry: SaaS')).toBeInTheDocument();
     const table = within(screen.getByTestId('hero-companies-table'));
@@ -49,22 +62,22 @@ describe('HeroDemo', () => {
     render(<HeroDemo />);
     // companies(1300) + move-to-facet(800) + click-facet(450) = 2550 past
     // the companies-screen start reached above lands inside "filtered".
-    advanceBy(9450 + 1300 + 800 + 450 + 10);
+    advanceBy(7200 + 1300 + 800 + 450 + 10);
     expect(screen.getByText('3 companies')).toBeInTheDocument();
     const table = within(screen.getByTestId('hero-companies-table'));
-    const haloRow = table.getByText('Halo Labs').closest('tr');
-    expect(haloRow).toHaveStyle({ opacity: '0.3' });
+    const teaselRow = table.getByText('Teasel Labs').closest('tr');
+    expect(teaselRow).toHaveStyle({ opacity: '0.3' });
   });
 
   it('shows the "+ List" action once the contact is revealed, then "Added" after clicking it', () => {
     render(<HeroDemo />);
-    // login(1800) + login-click(450) + people(1300) + move-to-reveal(900) +
-    // click-reveal(500) = 4950 is the start of "revealed"; +10 lands inside it.
-    advanceBy(1800 + 450 + 1300 + 900 + 500 + 10);
+    // people(1300) + move-to-reveal(900) + click-reveal(500) = 2700 is the
+    // start of "revealed"; +10 lands inside it.
+    advanceBy(1300 + 900 + 500 + 10);
     expect(screen.getByText('+ List')).toBeInTheDocument();
 
-    // From here (4960), added-to-list starts at 4950 + 1300 + 700 + 450 =
-    // 7400, so the remaining delta needed is 7400 - 4960 = 2440, +10 to land
+    // From here (2710), added-to-list starts at 2700 + 1300 + 700 + 450 =
+    // 5150, so the remaining delta needed is 5150 - 2710 = 2440, +10 to land
     // inside it (not right on the boundary).
     advanceBy(2440 + 10);
     expect(screen.getByText('✓ Added')).toBeInTheDocument();
@@ -78,21 +91,24 @@ describe('HeroDemo', () => {
     () => {
       render(<HeroDemo />);
       // Full path through companies/filtered to the start of "sequences":
-      // companies-start(9400) + companies(1300) + move-to-facet(800) +
-      // click-facet(450) + filtered(1700) + to-sequences(400) = 14050.
-      advanceBy(14050 + 10);
+      // companies-start(7150) + companies(1300) + move-to-facet(800) +
+      // click-facet(450) + filtered(1700) + to-sequences(400) = 11800.
+      advanceBy(11800 + 10);
       expect(screen.getByText('Q3 outbound — Marketing leaders')).toBeInTheDocument();
       expect(screen.getByText('41 enrolled · Active')).toBeInTheDocument();
     },
   );
 
-  it.skipIf(LIVE.sequenceSending)('goes from companies straight to the credit ledger while sending is off', () => {
-    render(<HeroDemo />);
-    expect(screen.queryByText('41 enrolled · Active')).not.toBeInTheDocument();
-    // companies-start(9400) + companies(1300) + move-to-facet(800) +
-    // click-facet(450) + filtered(1700) + to-credits(400) = 14050 is the
-    // start of "credits"; +10 lands inside it.
-    advanceBy(14050 + 10);
-    expect(screen.getByText('app.datapit.io/billing')).toBeInTheDocument();
-  });
+  it.skipIf(LIVE.sequenceSending)(
+    'goes from companies straight to the credit ledger while sending is off',
+    () => {
+      render(<HeroDemo />);
+      expect(screen.queryByText('41 enrolled · Active')).not.toBeInTheDocument();
+      // companies-start(7150) + companies(1300) + move-to-facet(800) +
+      // click-facet(450) + filtered(1700) + to-credits(400) = 11800 is the
+      // start of "credits"; +10 lands inside it.
+      advanceBy(11800 + 10);
+      expect(screen.getByText('datapit.io/app/billing')).toBeInTheDocument();
+    },
+  );
 });

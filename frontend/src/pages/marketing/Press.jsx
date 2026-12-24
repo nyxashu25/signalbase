@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MarketingFooter } from '../../components/marketing/MarketingFooter.jsx';
-import { StoryCover } from '../../components/marketing/StoryCover.jsx';
+import { Check, Copy, Download } from 'lucide-react';
+import { PageHero } from '../../components/marketing/PageHero.jsx';
+import { Container } from '../../components/marketing/Section.jsx';
+import { Button } from '../../components/ui/Button.jsx';
+import { cn } from '../../components/ui/cn.js';
 import {
   BOILERPLATE_MEDIUM,
   BOILERPLATE_SHORT,
@@ -10,6 +13,7 @@ import {
   glanceFacts,
 } from '../../data/facts.js';
 import { PLANS } from '../../data/plans.js';
+import { TEXT_LINK } from '../../components/marketing/textLink.js';
 
 // The company description in three lengths (data/facts.js), so a writer can
 // paste whichever fits and every profile reads the same.
@@ -95,25 +99,42 @@ const IMAGES = [
 ];
 
 // The brand palette, as defined in tailwind.config.js (a test checks they
-// still match). Roles follow the DataPit design language.
+// still match). Names and roles follow docs/DESIGN.md.
 const COLORS = [
-  { name: 'Royal Violet', hex: '#7C00BA', role: 'Primary brand color on light backgrounds' },
-  { name: 'Purple X11', hex: '#AA00FF', role: 'Primary brand color on dark backgrounds' },
-  { name: 'Hyper Magenta', hex: '#BE3DFF', role: 'Highlights and gradients' },
-  { name: 'Mauve Magic', hex: '#CF70FF', role: 'Secondary highlight' },
-  { name: 'Indigo', hex: '#440066', role: 'Deep brand backgrounds' },
-  { name: 'Ink 950', hex: '#110019', role: 'Dark background' },
-  { name: 'Ink 900', hex: '#180022', role: 'Text on light backgrounds' },
+  { name: 'Signature violet', hex: '#7C00BA', role: 'Primary actions and links' },
+  { name: 'Electric violet', hex: '#AA00FF', role: 'Small highlights' },
+  { name: 'Deep plum', hex: '#250031', role: 'Dark sections' },
+  { name: 'Lavender mist', hex: '#F5EDFC', role: 'Soft backgrounds' },
+  { name: 'White', hex: '#FFFFFF', role: 'Main background' },
+  { name: 'Dark ink', hex: '#180022', role: 'Text' },
+  { name: 'Muted plum', hex: '#5B4963', role: 'Secondary text' },
+  { name: 'Pale border', hex: '#E6DDEB', role: 'Borders and dividers' },
 ];
 
-const headingClass =
-  'scroll-mt-28 text-[clamp(1.4rem,2.6vw,2rem)] font-extrabold leading-tight tracking-tight text-text';
-const fileLinkClass =
-  'inline-flex items-center rounded-md border border-border bg-surface-elevated px-3 py-1.5 text-xs font-bold text-text transition-colors duration-150 ease-brand hover:border-primary/40 hover:text-primary';
+// The typefaces. `sample` sets each name in its own face.
+const TYPEFACES = [
+  {
+    name: 'Montserrat',
+    href: 'https://fonts.google.com/specimen/Montserrat',
+    sample: 'font-heading font-bold tracking-tight',
+    use: 'Headings, in sentence case. Bold (700) for the largest and SemiBold (600) for the rest.',
+  },
+  {
+    name: 'Inter',
+    href: 'https://fonts.google.com/specimen/Inter',
+    sample: 'font-sans font-medium',
+    use: 'Body text and the interface. Regular (400) and Medium (500).',
+  },
+];
+
+// Fixed in both themes: each logo file is made for one kind of background.
 const GROUND = {
   light: 'bg-white',
   dark: 'bg-ink-950',
 };
+
+const cardClass = 'overflow-hidden rounded-lg border border-border bg-surface-elevated';
+const bodyClass = 'max-w-[68ch] text-pretty text-base leading-relaxed text-text-muted';
 
 function CopyButton({ text, label }) {
   const [copied, setCopied] = useState(false);
@@ -130,35 +151,46 @@ function CopyButton({ text, label }) {
     }
   }
   return (
-    <button
-      type="button"
+    <Button
       onClick={copy}
+      icon={copied ? Check : Copy}
+      size="lg"
+      className="min-h-[44px]"
       aria-label={`Copy the ${label.toLowerCase()} description`}
-      className="shrink-0 rounded-md border border-border bg-surface-elevated px-3 py-1.5 text-xs font-bold text-text transition-colors duration-150 ease-brand hover:border-primary/40 hover:text-primary"
     >
       <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
-    </button>
+    </Button>
   );
 }
 
-function Section({ id, title, children }) {
+/** One part of the kit: its heading on the left, the material on the right. */
+function KitSection({ id, title, children }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-5">
-      <h2 id={id} className={headingClass}>
+    <section
+      aria-labelledby={id}
+      className="grid gap-6 border-t border-border py-12 first:border-t-0 sm:py-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16"
+    >
+      <h2 id={id} className="scroll-mt-4 text-section text-text">
         {title}
       </h2>
-      {children}
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </section>
   );
 }
 
 function FileLinks({ name, files }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="divide-y divide-border border-t border-border">
       {files.map((file) => (
         <li key={file.href}>
-          <a href={file.href} download aria-label={`Download ${name}, ${file.label}`} className={fileLinkClass}>
+          <a
+            href={file.href}
+            download
+            aria-label={`Download ${name}, ${file.label}`}
+            className="flex min-h-[44px] items-center justify-between gap-3 px-5 py-2 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-hover focus-visible:-outline-offset-2"
+          >
             {file.label}
+            <Download className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           </a>
         </li>
       ))}
@@ -174,187 +206,215 @@ function FileLinks({ name, files }) {
  */
 export function Press() {
   return (
-    <div className="min-h-screen">
-      <StoryCover
-        station="mark"
+    <>
+      <PageHero
         eyebrow="Press kit"
+        title="DataPit press kit."
         sub="Logos, product images, key facts and ready-to-use descriptions of DataPit. You're welcome to use all of it when you write about us."
-        lines={[
-          { content: 'DataPit' },
-          {
-            content: <span className="bg-gradient-brand bg-clip-text text-transparent">press kit.</span>,
-            className: 'sm:ml-[6vw]',
-          },
-        ]}
       />
-      <section
-        data-chapter
-        data-chapter-title="Press kit"
-        data-station="drift"
-        data-station-side="0"
-        className="relative py-6 text-text sm:py-10"
-      >
-        <div className="mx-auto max-w-[948px] px-3 sm:px-6">
-          <article className="story-glass px-6 py-12 sm:px-12 sm:py-16">
-            <div className="mx-auto flex max-w-[760px] flex-col gap-14">
-              <Section id="about-datapit" title="About DataPit">
-                <p className="text-base leading-relaxed text-text-muted">
-                  Three lengths of the same description. Use whichever fits.
-                </p>
-                <div className="flex flex-col gap-4">
-                  {BOILERPLATES.map((b) => (
-                    <figure key={b.label} className="rounded-lg border border-border bg-surface-elevated/60 p-5">
-                      <figcaption className="flex items-center justify-between gap-4">
-                        <span className="text-xs font-bold uppercase tracking-[0.16em] text-text-muted">{b.label}</span>
-                        <CopyButton text={b.text} label={b.label} />
-                      </figcaption>
-                      <p className="mt-3 text-base leading-relaxed text-text">{b.text}</p>
-                    </figure>
-                  ))}
-                </div>
-              </Section>
 
-              <Section id="at-a-glance" title="DataPit at a glance">
-                {/* The same facts, word for word, as the About page and llms-full.txt. */}
-                <dl className="divide-y divide-border border-y border-border">
-                  {glanceFacts().map((fact) => (
-                    <div key={fact.label} className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-[180px_1fr] sm:gap-8">
-                      <dt className="text-xs font-bold uppercase tracking-[0.16em] text-text-muted">{fact.label}</dt>
-                      <dd className="text-base leading-relaxed">{fact.value}</dd>
+      <Container className="py-4 sm:py-6">
+        <KitSection id="about-datapit" title="About DataPit">
+          <p className={bodyClass}>Three lengths of the same description. Use whichever fits.</p>
+          <div className="flex flex-col gap-4">
+            {BOILERPLATES.map((b) => (
+              <figure key={b.label} className={cn(cardClass, 'p-5 sm:p-6')}>
+                <figcaption className="flex items-center justify-between gap-4">
+                  <span className="text-[15px] font-semibold text-text">{b.label}</span>
+                  <CopyButton text={b.text} label={b.label} />
+                </figcaption>
+                <p className="mt-3 max-w-[68ch] text-base leading-relaxed text-text">{b.text}</p>
+              </figure>
+            ))}
+          </div>
+        </KitSection>
+
+        <KitSection
+          id="at-a-glance"
+          title={
+            <>
+              DataPit <span className="whitespace-nowrap">at a glance</span>
+            </>
+          }
+        >
+          {/* The same facts, word for word, as the About page and llms-full.txt. */}
+          <dl className="divide-y divide-border border-t border-border">
+            {glanceFacts().map((fact) => (
+              <div
+                key={fact.label}
+                className="grid gap-1 py-5 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-8"
+              >
+                <dt className="text-base font-semibold text-text">{fact.label}</dt>
+                <dd className={cn(bodyClass, 'break-words')}>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </KitSection>
+
+        <KitSection id="logos" title="Logos">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {LOGOS.map((logo, i) => {
+              // With an odd number of logos the last one takes the whole row,
+              // its preview beside its files.
+              const wide = LOGOS.length % 2 === 1 && i === LOGOS.length - 1;
+              return (
+                <li
+                  key={logo.name}
+                  className={cn(
+                    cardClass,
+                    'flex flex-col',
+                    wide && 'sm:col-span-2 sm:grid sm:grid-cols-2',
+                  )}
+                >
+                  <div
+                    className={cn(
+                      'flex min-h-[176px] items-center justify-center p-6',
+                      GROUND[logo.ground],
+                    )}
+                  >
+                    <img
+                      src={logo.preview}
+                      alt={`${logo.name} preview`}
+                      loading="lazy"
+                      className={
+                        logo.square ? 'h-28 w-28 object-contain' : 'max-h-24 w-full object-contain'
+                      }
+                    />
+                  </div>
+                  <div
+                    className={cn(
+                      'flex flex-1 flex-col justify-between border-t border-border',
+                      wide && 'sm:border-l sm:border-t-0',
+                    )}
+                  >
+                    <div className="p-5">
+                      <h3 className="text-card text-text">{logo.name}</h3>
+                      <p className="mt-1.5 text-[15px] leading-relaxed text-text-muted">
+                        {logo.use}
+                      </p>
                     </div>
-                  ))}
-                </dl>
-              </Section>
+                    <FileLinks name={logo.name} files={logo.files} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className={bodyClass}>
+            Use the logo as supplied: don&apos;t recolor parts of it, stretch it, rotate it or add
+            effects, and leave clear space around it about as wide as the mark&apos;s tallest bar.
+            The SVG logos set their text in Montserrat; if you don&apos;t have it installed, use the
+            PNGs.
+          </p>
+        </KitSection>
 
-              <Section id="logos" title="Logos">
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {LOGOS.map((logo) => (
-                    <li key={logo.name} className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface-elevated/60">
-                      <div className={`flex h-40 items-center justify-center border-b border-border p-6 ${GROUND[logo.ground]}`}>
-                        <img
-                          src={logo.preview}
-                          alt={`${logo.name} preview`}
-                          loading="lazy"
-                          className={logo.square ? 'h-28 w-28 object-contain' : 'max-h-24 w-full object-contain'}
-                        />
-                      </div>
-                      <div className="flex flex-1 flex-col gap-3 p-5">
-                        <div>
-                          <h3 className="text-base font-bold text-text">{logo.name}</h3>
-                          <p className="mt-1 text-sm leading-relaxed text-text-muted">{logo.use}</p>
-                        </div>
-                        <FileLinks name={logo.name} files={logo.files} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-sm leading-relaxed text-text-muted">
-                  Use the logo as supplied: don&apos;t recolor parts of it, stretch it, rotate it or add effects,
-                  and leave clear space around it about as wide as the mark&apos;s tallest bar. The SVG logos set
-                  their text in Montserrat; if you don&apos;t have it installed, use the PNGs.
-                </p>
-              </Section>
-
-              <Section id="product-images" title="Product images">
-                <p className="text-base leading-relaxed text-text-muted">
-                  1270×760 PNGs, the size Product Hunt recommends for gallery images.
-                </p>
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {IMAGES.map((image) => (
-                    <li key={image.href} className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface-elevated/60">
-                      <img
-                        src={image.href}
-                        alt={image.alt}
-                        width="1270"
-                        height="760"
-                        loading="lazy"
-                        className="aspect-[1270/760] h-auto w-full border-b border-border object-cover"
-                      />
-                      <div className="flex items-center justify-between gap-3 p-5">
-                        <h3 className="text-base font-bold text-text">{image.name}</h3>
-                        <FileLinks name={image.name} files={[{ label: 'PNG 1270×760', href: image.href }]} />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-
-              <Section id="brand" title="Colors and type">
-                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {COLORS.map((color) => (
-                    <li key={color.hex} className="flex items-center gap-4 rounded-lg border border-border bg-surface-elevated/60 p-3">
-                      <span
-                        aria-hidden="true"
-                        className="h-12 w-12 shrink-0 rounded-md border border-border"
-                        style={{ background: color.hex }}
-                      />
-                      <div>
-                        <p className="text-sm font-bold text-text">
-                          {color.name} <span className="font-mono font-semibold text-text-muted">{color.hex}</span>
-                        </p>
-                        <p className="text-sm text-text-muted">{color.role}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <div className="flex flex-col gap-2">
-                  <span aria-hidden="true" className="h-10 w-full rounded-md bg-gradient-brand" />
-                  <p className="text-sm leading-relaxed text-text-muted">
-                    The brand gradient runs from Indigo 2 (#610091) through Royal Violet, Purple X11 and Hyper Magenta to
-                    Mauve Magic.
-                  </p>
+        <KitSection id="product-images" title="Product images">
+          <p className={bodyClass}>
+            1270×760 PNGs, the size Product Hunt recommends for gallery images.
+          </p>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {IMAGES.map((image) => (
+              <li key={image.href} className={cardClass}>
+                <div className="bg-surface p-4">
+                  <img
+                    src={image.href}
+                    alt={image.alt}
+                    width="1270"
+                    height="760"
+                    loading="lazy"
+                    className="aspect-[1270/760] h-auto w-full rounded-sm border border-border object-cover"
+                  />
                 </div>
-                <p className="text-base leading-relaxed text-text-muted">
-                  The typeface is{' '}
+                <h3 className="border-t border-border p-5 text-card text-text">{image.name}</h3>
+                <FileLinks
+                  name={image.name}
+                  files={[{ label: 'PNG 1270×760', href: image.href }]}
+                />
+              </li>
+            ))}
+          </ul>
+        </KitSection>
+
+        <KitSection id="brand" title="Colors and type">
+          <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {COLORS.map((color) => (
+              <li key={color.hex} className={cardClass}>
+                <span
+                  aria-hidden="true"
+                  className="block h-20 border-b border-border"
+                  style={{ background: color.hex }}
+                />
+                <div className="p-4">
+                  <p className="text-[15px] font-semibold text-text">{color.name}</p>
+                  <p className="mt-0.5 font-mono text-sm text-text-muted">{color.hex}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-text-muted">{color.role}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-col gap-3">
+            <span aria-hidden="true" className="h-10 w-full rounded-md bg-gradient-brand" />
+            <p className={bodyClass}>
+              The brand gradient runs from dark purple (#610091) through signature violet, electric
+              violet and hyper magenta (#BE3DFF) to soft violet (#CF70FF). It is for approved
+              artwork only.
+            </p>
+          </div>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {TYPEFACES.map((face) => (
+              <li key={face.name} className={cn(cardClass, 'p-5 sm:p-6')}>
+                <p className={cn('text-[2rem] leading-tight text-text', face.sample)}>
                   <a
-                    href="https://fonts.google.com/specimen/Montserrat"
+                    href={face.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-primary underline-offset-2 hover:underline"
+                    className="underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
                   >
-                    Montserrat
+                    {face.name}
                   </a>
-                  , free on Google Fonts. Headlines are set in ExtraBold (800) and body text in Medium (500).
                 </p>
-              </Section>
-
-              <Section id="profiles" title="Profiles">
-                {PROFILES.length ? (
-                  <ul className="flex flex-col gap-2 text-base">
-                    {PROFILES.map((profile) => (
-                      <li key={profile.url}>
-                        <a
-                          href={profile.url}
-                          target="_blank"
-                          rel="noopener noreferrer me"
-                          className="font-semibold text-primary underline-offset-2 hover:underline"
-                        >
-                          DataPit on {profile.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-base leading-relaxed text-text-muted">
-                    DataPit&apos;s official profiles on other sites will be listed here once they&apos;re live.
-                  </p>
-                )}
-              </Section>
-
-              <Section id="press-contact" title="Press contact">
-                <p className="text-base leading-relaxed text-text-muted">
-                  For interviews, product questions or a fact check, write to us through the{' '}
-                  <Link to="/contact" className="font-semibold text-primary underline-offset-2 hover:underline">
-                    contact page
-                  </Link>{' '}
-                  and mention your publication.
+                <p className="mt-3 text-pretty text-[15px] leading-relaxed text-text-muted">
+                  {face.use}
                 </p>
-              </Section>
-            </div>
-          </article>
-        </div>
-      </section>
-      <MarketingFooter />
-    </div>
+              </li>
+            ))}
+          </ul>
+          <p className={bodyClass}>Both typefaces are free on Google Fonts.</p>
+        </KitSection>
+
+        <KitSection id="profiles" title="Profiles">
+          {PROFILES.length ? (
+            <ul className="flex flex-col gap-2 text-base">
+              {PROFILES.map((profile) => (
+                <li key={profile.url}>
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer me"
+                    className={TEXT_LINK}
+                  >
+                    DataPit on {profile.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={bodyClass}>
+              DataPit&apos;s official profiles on other sites will be listed here once they&apos;re
+              live.
+            </p>
+          )}
+        </KitSection>
+
+        <KitSection id="press-contact" title="Press contact">
+          <p className={bodyClass}>
+            For interviews, product questions or a fact check, write to us through the{' '}
+            <Link to="/contact" className={TEXT_LINK}>
+              contact page
+            </Link>{' '}
+            and mention your publication.
+          </p>
+        </KitSection>
+      </Container>
+    </>
   );
 }

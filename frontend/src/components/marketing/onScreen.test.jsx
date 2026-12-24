@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
-import { useStepLoop, whenNear } from './onScreen.js';
+import { useStepLoop } from './onScreen.js';
 
 // A controllable IntersectionObserver: tests decide when (and whether) an
 // element is on screen.
@@ -100,46 +100,5 @@ describe('useStepLoop', () => {
     expect(screen.getByText('step 2')).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.getByText('step 2')).toBeInTheDocument();
-  });
-});
-
-describe('whenNear', () => {
-  it('runs the setup once the element nears the screen, and cleans up after it', () => {
-    const el = document.createElement('div');
-    const undo = vi.fn();
-    const setup = vi.fn(() => undo);
-    const cancel = whenNear(el, setup);
-    expect(setup).not.toHaveBeenCalled();
-    // A screen's height of look-ahead below (and above) the viewport.
-    expect(observers[0].options.rootMargin).toBe('100% 0px');
-
-    report(el, false);
-    expect(setup).not.toHaveBeenCalled();
-    report(el, true);
-    expect(setup).toHaveBeenCalledTimes(1);
-    expect(setup).toHaveBeenCalledWith(el);
-    report(el, true);
-    expect(setup).toHaveBeenCalledTimes(1);
-
-    cancel();
-    expect(undo).toHaveBeenCalledTimes(1);
-  });
-
-  it('never runs the setup when cancelled first', () => {
-    const el = document.createElement('div');
-    const setup = vi.fn();
-    const cancel = whenNear(el, setup);
-    cancel();
-    report(el, true);
-    expect(setup).not.toHaveBeenCalled();
-  });
-
-  it('runs the setup at once without IntersectionObserver', () => {
-    delete globalThis.IntersectionObserver;
-    const el = document.createElement('div');
-    const undo = vi.fn();
-    const cancel = whenNear(el, () => undo);
-    cancel();
-    expect(undo).toHaveBeenCalledTimes(1);
   });
 });

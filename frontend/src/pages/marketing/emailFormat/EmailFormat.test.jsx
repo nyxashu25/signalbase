@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
@@ -35,15 +35,8 @@ function withPageData(path, data, ui) {
   return <PageDataContext.Provider value={{ path, data }}>{ui}</PageDataContext.Provider>;
 }
 
-// The server render warns that layout effects (the cover's animation) don't
-// run there; that's expected, so keep the test output quiet.
 function serverRender(ui) {
-  const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-  try {
-    return renderToString(<Provider store={createAppStore()}>{ui}</Provider>);
-  } finally {
-    spy.mockRestore();
-  }
+  return renderToString(<Provider store={createAppStore()}>{ui}</Provider>);
 }
 
 function MarketingRoutes() {

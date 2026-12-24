@@ -1,102 +1,132 @@
-import { useRef } from 'react';
-import { useStepLoop } from './onScreen.js';
+import {
+  Award,
+  Briefcase,
+  Building2,
+  ChevronDown,
+  Layers,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
+import { cn } from '../ui/cn.js';
+import { ProductFrame } from './ProductFrame.jsx';
+import {
+  PREVIEW_BODY,
+  PersonCell,
+  PreviewCard,
+  PreviewHeader,
+  PreviewSearch,
+  tdClass,
+  thClass,
+  trClass,
+} from './previewParts.jsx';
 
-const QUERY = 'Marketing';
-const ROWS = [
-  { name: 'Avery Bennett', title: 'Head of Marketing', company: 'Drift Labs', dept: 'Marketing' },
-  { name: 'Avery Kowalski', title: 'VP of Sales', company: 'Atlas Labs', dept: 'Sales' },
-  { name: 'Casey Novak', title: 'Head of Marketing', company: 'Halo Labs', dept: 'Marketing' },
-  { name: 'Casey Ortiz', title: 'SDR Manager', company: 'Nova Labs', dept: 'Sales' },
+const PEOPLE = [
+  { name: 'Avery Bennett', title: 'Head of Marketing', company: 'Drift Labs' },
+  { name: 'Casey Novak', title: 'Head of Marketing', company: 'Teasel Labs' },
+  { name: 'Morgan Hale', title: 'Marketing Manager', company: 'Yarrow Labs' },
+  { name: 'Riley Hart', title: 'Marketing Director', company: 'Medlar Labs' },
 ];
 
-// Steps: type the query letter by letter, hold on the filtered result,
-// clear, hold empty, repeat.
-function buildSteps() {
-  const steps = [{ text: '', ms: 900 }];
-  for (let i = 1; i <= QUERY.length; i++) steps.push({ text: QUERY.slice(0, i), ms: 90 });
-  steps.push({ text: QUERY, ms: 1800 });
-  steps.push({ text: '', ms: 1100 });
-  return steps;
-}
-const STEPS = buildSteps();
-const DURATIONS = STEPS.map((s) => s.ms);
-const REDUCED_STEP = STEPS.length - 2; // filtered + held
+// Facet counts describe the filtered results, so each group adds up to them.
+const SENIORITY = [
+  { label: 'Head', count: 2 },
+  { label: 'Director', count: 1 },
+  { label: 'Manager', count: 1 },
+];
 
+/** The People screen with its filter rail: one department picked. */
 export function AnimatedSearchMockup({ className = '' }) {
-  const rootRef = useRef(null);
-  const stepIndex = useStepLoop(rootRef, DURATIONS, REDUCED_STEP);
-
-  const query = STEPS[stepIndex].text;
-  const filtered = query
-    ? ROWS.filter((r) => r.dept.toLowerCase().startsWith(query.toLowerCase()))
-    : ROWS;
-
   return (
-    <div ref={rootRef} className={`[perspective:1400px] ${className}`}>
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-ink-900 shadow-dp-md animate-[ambient-tilt_10s_ease-in-out_infinite]">
-        <div className="flex items-center gap-2 border-b border-white/10 bg-ink-950 px-4 py-3">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-          <span className="ml-3 rounded-md bg-white/5 px-3 py-1 text-[11px] text-ink-300">
-            app.datapit.io/people
-          </span>
-        </div>
-        <div className="p-4">
-          <div className="mb-3 flex h-8 items-center rounded-md border border-white/10 bg-white/5 px-3">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="mr-2 shrink-0 text-ink-500"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M21 21l-4.3-4.3" strokeLinecap="round" />
-            </svg>
-            <span className="text-xs text-white">{query}</span>
-            <span className="ml-0.5 h-3.5 w-px animate-pulse bg-mauve-magic" />
-          </div>
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="text-[10px] uppercase tracking-wide text-ink-300">
-                <th className="pb-2 font-bold">Name</th>
-                <th className="pb-2 font-bold">Department</th>
-                <th className="pb-2 font-bold">Company</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((r) => {
-                const match = filtered.includes(r);
-                return (
-                  <tr
-                    key={r.name}
-                    className="border-t border-white/5 transition-all duration-300"
-                    style={{ opacity: match ? 1 : 0.25 }}
-                  >
-                    <td className="py-2.5 pr-2">
-                      <p className="font-semibold text-white">{r.name}</p>
-                      <p className="text-[10px] text-ink-300">{r.title}</p>
+    <ProductFrame
+      path="/app/people"
+      label="The People screen with sample data: filtering by the Marketing department narrows the results, and each filter shows how many people match."
+      decorative
+      className={className}
+      bodyClassName={PREVIEW_BODY}
+    >
+      <div className="p-3 [@container_(min-width:560px)]:p-4">
+        <PreviewHeader title="Find people" subtitle={`${PEOPLE.length} people`} />
+        <PreviewSearch placeholder="Search by name or title…" className="my-3" />
+        <div className="grid items-start gap-3 [@container_(min-width:560px)]:grid-cols-[220px_minmax(0,1fr)]">
+          <FilterRail />
+          <PreviewCard>
+            <table className="w-full text-left">
+              <thead>
+                <tr>
+                  <th className={thClass}>Name</th>
+                  <th className={thClass}>Company</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PEOPLE.map((person) => (
+                  <tr key={person.name} className={trClass}>
+                    <td className={tdClass}>
+                      <PersonCell name={person.name} title={person.title} />
                     </td>
-                    <td className="py-2.5 pr-2">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                          match && query ? 'bg-primary/20 text-mauve-magic' : 'text-ink-300'
-                        }`}
-                      >
-                        {r.dept}
-                      </span>
-                    </td>
-                    <td className="py-2.5 text-ink-300">{r.company}</td>
+                    <td className={cn(tdClass, 'text-text-muted')}>{person.company}</td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                ))}
+              </tbody>
+            </table>
+          </PreviewCard>
         </div>
       </div>
+    </ProductFrame>
+  );
+}
+
+function FilterRail() {
+  return (
+    <PreviewCard>
+      <p className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-text">
+        <SlidersHorizontal className="h-4 w-4 text-text-muted" />
+        Filters
+        <span className="rounded-full bg-primary px-1.5 text-[13px] leading-5 tabular-nums text-on-primary">
+          1
+        </span>
+        <span className="ml-auto text-[13px] font-normal text-text-muted">
+          <span className="font-semibold tabular-nums text-text">{PEOPLE.length}</span> total
+        </span>
+      </p>
+      {/* In a narrow frame the app folds the groups away behind this row. */}
+      <div className="hidden [@container_(min-width:560px)]:block">
+        <FilterGroup icon={Briefcase} label="Job title" />
+        <FilterGroup icon={Award} label="Seniority" open>
+          {SENIORITY.map((option) => (
+            <FilterOption key={option.label} {...option} />
+          ))}
+        </FilterGroup>
+        <FilterGroup icon={Layers} label="Department" open>
+          <span className="mb-1 flex w-fit items-center gap-1 rounded-full bg-primary/10 pl-2.5 pr-1.5 text-[13px] font-semibold leading-6 text-primary">
+            Marketing
+            <X className="h-3 w-3" />
+          </span>
+        </FilterGroup>
+        <FilterGroup icon={Building2} label="Company" />
+      </div>
+    </PreviewCard>
+  );
+}
+
+function FilterGroup({ icon: Icon, label, open = false, children }) {
+  return (
+    <div className="border-t border-border">
+      <p className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-text">
+        <Icon className="h-4 w-4 shrink-0 text-text-muted" />
+        <span className="flex-1">{label}</span>
+        <ChevronDown className={cn('h-4 w-4 text-text-muted', open && 'rotate-180')} />
+      </p>
+      {open && <div className="px-3 pb-2">{children}</div>}
     </div>
+  );
+}
+
+function FilterOption({ label, count }) {
+  return (
+    <p className="flex items-center gap-2 py-0.5 text-[13px] text-text">
+      <span className="h-4 w-4 shrink-0 rounded-[4px] border border-control-border" />
+      <span className="flex-1">{label}</span>
+      <span className="tabular-nums text-text-muted">{count}</span>
+    </p>
   );
 }

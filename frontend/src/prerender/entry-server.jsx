@@ -4,15 +4,12 @@
 // bundle. The browser never hydrates this markup: main.jsx renders the live
 // app over it in one commit once the page's chunk has loaded.
 //
-// Only the page and its static frame are rendered. The WebGL world, intro
-// overlay, custom cursor, smooth scroller and bookmark rail are
-// browser-only and arrive with the client render.
+// Rendered inside the same MarketingFrame the browser uses.
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router';
 import { Provider } from 'react-redux';
 import { createAppStore } from '../store/index.js';
-import { StoryBackdrop } from '../components/marketing/StoryBackdrop.jsx';
-import { MarketingNav } from '../components/marketing/MarketingNav.jsx';
+import { MarketingFrame } from '../components/marketing/MarketingFrame.jsx';
 import { Home } from '../pages/marketing/Home.jsx';
 import { Pricing } from '../pages/marketing/Pricing.jsx';
 import { Product } from '../pages/marketing/Product.jsx';
@@ -69,22 +66,13 @@ function pageFor(path) {
   if (!path) return NotFound;
   if (PAGES[path]) return PAGES[path];
   const body = BODY_BY_PATH.get(path);
-  if (body) return () => <ContentArticle page={body} />;
+  if (body) {
+    return function ContentPage() {
+      return <ContentArticle page={body} />;
+    };
+  }
   if (/^\/email-format\/[a-z0-9.-]+$/.test(path)) return EmailFormatPage;
   return NotFound;
-}
-
-/** The same static frame MarketingLayout draws around every page. */
-function Frame({ children }) {
-  return (
-    <div className="relative min-h-screen bg-ink-950">
-      <StoryBackdrop />
-      <MarketingNav />
-      <div className="relative z-[2]">
-        <div>{children}</div>
-      </div>
-    </div>
-  );
 }
 
 /**
@@ -99,9 +87,9 @@ export function render(path, data = null) {
     <Provider store={createAppStore()}>
       <PageDataContext.Provider value={data ? { path, data } : null}>
         <StaticRouter location={location}>
-          <Frame>
+          <MarketingFrame>
             <Page />
-          </Frame>
+          </MarketingFrame>
         </StaticRouter>
       </PageDataContext.Provider>
     </Provider>,

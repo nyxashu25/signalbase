@@ -1,170 +1,159 @@
-import { MarketingFooter } from '../../components/marketing/MarketingFooter.jsx';
-import { RoleAccent } from '../../components/marketing/RoleAccent.jsx';
-import { StoryCover } from '../../components/marketing/StoryCover.jsx';
-import { TiltCard } from '../../components/marketing/TiltCard.jsx';
-import { GiantCTA } from '../../components/marketing/GiantCTA.jsx';
-import { Stagger, StaggerItem } from '../../components/marketing/motion.jsx';
-import { BILLING_INTERVALS, FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
+import { ArrowDown } from 'lucide-react';
+import { AnimatedCreditLedgerMockup } from '../../components/marketing/AnimatedCreditLedgerMockup.jsx';
+import { AnimatedRevealMockup } from '../../components/marketing/AnimatedRevealMockup.jsx';
+import { AnimatedSearchMockup } from '../../components/marketing/AnimatedSearchMockup.jsx';
+import { CtaBand } from '../../components/marketing/CtaBand.jsx';
+import { CheckList } from '../../components/marketing/FeatureRow.jsx';
+import { PageHero } from '../../components/marketing/PageHero.jsx';
+import { Section } from '../../components/marketing/Section.jsx';
+import { cn } from '../../components/ui/cn.js';
 import { CREDIT_COSTS, LIVE, formatCount } from '../../data/facts.js';
+import { BILLING_INTERVALS, FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
 
-// Each card's accent is a small illustration: the counters and rings show
-// values that are true by construction (prices and rules from data/), never
-// usage or results; the bars are a decorative sketch with no numbers.
 const ANNUAL_DISCOUNT = Math.round(BILLING_INTERVALS.find((i) => i.key === 'YEAR').discount * 100);
 
-const ROLES = [
+// Two roles to a band, next to the screen those two use most. `fact` is a
+// price or a rule from data/, never usage or results.
+const GROUPS = [
   {
-    title: 'Sales leaders',
-    desc: 'Sales leaders get one workspace and one bill for the whole team. On paid plans, admins see what each teammate spent credits on and can export it to CSV.',
-    icon: IconChart,
-    accent: { type: 'bars', label: 'Credit spend by teammate' },
+    visual: <AnimatedCreditLedgerMockup />,
+    roles: [
+      {
+        id: 'sales-leaders',
+        title: 'Sales leaders',
+        desc: 'Sales leaders get one workspace and one bill for the whole team. On paid plans, admins see what each teammate spent credits on and can export it to CSV.',
+        fact: 'Credit spend by teammate',
+      },
+      {
+        id: 'revenue-operations',
+        title: 'Revenue operations',
+        desc: 'RevOps gets a credit ledger with a row for each grant and charge, so reconciling is a read, not a project. Owner, Admin and Member roles keep access in check.',
+        fact: '3 workspace roles',
+      },
+    ],
   },
   {
-    title: 'Account executives',
-    desc: `Account executives can find the right contact without losing an afternoon. Search by title and seniority, then reveal only the people worth a real conversation${
-      LIVE.sequenceSending ? ' and drop them straight into a sequence' : ' and save them to a list'
-    }.`,
-    icon: IconTarget,
-    accent: { type: 'counter', label: 'Credits per reveal in the app', value: CREDIT_COSTS.REVEAL },
+    visual: <AnimatedRevealMockup />,
+    roles: [
+      {
+        id: 'account-executives',
+        title: 'Account executives',
+        desc: `Account executives can find the right contact without losing an afternoon. Search by title and seniority, then reveal only the people worth a real conversation${
+          LIVE.sequenceSending
+            ? ' and drop them straight into a sequence'
+            : ' and save them to a list'
+        }.`,
+        fact: `${CREDIT_COSTS.REVEAL} credits per reveal in the app`,
+      },
+      {
+        id: 'sales-development',
+        title: 'Sales development',
+        desc: LIVE.sequenceSending
+          ? `SDRs can build a list, enroll it in a sequence and let wait steps handle the timing between touches. Enrollment costs ${formatCount(CREDIT_COSTS.SEQUENCE_ENROLLMENT)} credits per contact.`
+          : 'SDRs can build prospect lists quickly: filter people, reveal the ones you want and save them to a named list. A contact one teammate reveals is free for the rest.',
+        fact: '100% of teammates can see a reveal',
+      },
+    ],
   },
   {
-    title: 'Sales development',
-    desc: LIVE.sequenceSending
-      ? `SDRs can build a list, enroll it in a sequence and let wait steps handle the timing between touches. Enrollment costs ${formatCount(CREDIT_COSTS.SEQUENCE_ENROLLMENT)} credits per contact.`
-      : 'SDRs can build prospect lists quickly: filter people, reveal the ones you want and save them to a named list. A contact one teammate reveals is free for the rest.',
-    icon: IconSend,
-    accent: { type: 'ring', label: 'Teammates who can see a reveal', value: 100 },
-  },
-  {
-    title: 'Revenue operations',
-    desc: 'RevOps gets a credit ledger with a row for each grant and charge, so reconciling is a read, not a project. Owner, Admin and Member roles keep access in check.',
-    icon: IconGear,
-    accent: { type: 'counter', label: 'Workspace roles', value: 3 },
-  },
-  {
-    title: 'Marketers',
-    desc: `Marketers can see how big a list is before spending a credit. Filter companies by industry, headcount and location, then export the list for ${CREDIT_COSTS.CSV_EXPORT} credits a file.`,
-    icon: IconMegaphone,
-    accent: { type: 'counter', label: 'Credits per CSV export', value: CREDIT_COSTS.CSV_EXPORT },
-  },
-  {
-    title: 'Founders',
-    desc: `Founders can start on the free plan with ${formatCount(FREE_PLAN_MONTHLY_CREDITS)} credits a month and reveal their first prospects the same day. Upgrade once you need a team, not before.`,
-    icon: IconRocket,
-    accent: { type: 'ring', label: 'Off with annual billing', value: ANNUAL_DISCOUNT },
+    visual: <AnimatedSearchMockup />,
+    roles: [
+      {
+        id: 'marketers',
+        title: 'Marketers',
+        desc: `Marketers can see how big a list is before spending a credit. Filter companies by industry, headcount and location, then export the list for ${CREDIT_COSTS.CSV_EXPORT} credits a file.`,
+        fact: `${CREDIT_COSTS.CSV_EXPORT} credits per CSV export`,
+      },
+      {
+        id: 'founders',
+        title: 'Founders',
+        desc: `Founders can start on the free plan with ${formatCount(FREE_PLAN_MONTHLY_CREDITS)} credits a month and reveal their first prospects the same day. Upgrade once you need a team, not before.`,
+        fact: `${ANNUAL_DISCOUNT}% off with annual billing`,
+      },
+    ],
   },
 ];
 
 export function Solutions() {
   return (
-    <div className="min-h-screen">
-      <StoryCover
-        station="crystals"
+    <>
+      <PageHero
         eyebrow="Solutions"
-        narration="DataPit serves six roles on a sales team, from founders to RevOps. Each opens the book to a different page."
+        title="Built for whoever's chasing the number."
         sub="Here is how each role uses the same DataPit workspace to find people and reveal work emails. Same search, same credits, a different reason to open it."
-        lines={[
-          { content: "Built for whoever's" },
-          {
-            content: (
-              <span className="bg-gradient-brand bg-clip-text text-transparent">chasing the number.</span>
-            ),
-            className: 'sm:ml-[6vw]',
-          },
-        ]}
+        aside={<RoleIndex />}
       />
 
-      <section
-        data-chapter
-        data-chapter-title="Roles"
-        data-station="city"
-        data-station-side="0"
-        className="relative py-6 sm:py-10"
-      >
-        <div className="mx-auto max-w-[1248px] px-3 sm:px-6">
-          <div className="story-glass relative overflow-hidden text-text">
+      {GROUPS.map(({ visual, roles }, i) => {
+        const flip = i % 2 === 1;
+        const last = i === GROUPS.length - 1;
+        return (
+          // The last band leaves its bottom padding to CtaBand, on the same white.
+          <Section
+            key={roles[0].id}
+            tone={flip ? 'mist' : 'white'}
+            spacing={last ? 'none' : 'md'}
+            className={last && 'pt-14 sm:pt-20 lg:pt-24'}
+          >
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-64"
-              style={{ background: 'linear-gradient(180deg, rgba(231,179,255,0.2), transparent)' }}
-            />
-            <div className="relative mx-auto max-w-[1200px] px-6 py-20 sm:py-28">
-              <p className="story-eyebrow text-xs font-bold uppercase tracking-[0.22em]">Chapter 01 — Who it's for</p>
-              <Stagger as="div" className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {ROLES.map((r) => (
-                  <StaggerItem key={r.title} as="div">
-                    <TiltCard className="h-full p-6">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-gradient-action text-white shadow-[0_8px_20px_rgba(148,0,222,0.35)]">
-                        <r.icon />
-                      </div>
-                      <h3 className="mt-4 text-base font-bold text-text">{r.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-text-muted">{r.desc}</p>
-                      <RoleAccent {...r.accent} />
-                    </TiltCard>
-                  </StaggerItem>
+              className={cn(
+                'grid items-center gap-10 lg:gap-16',
+                flip
+                  ? 'lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]'
+                  : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]',
+              )}
+            >
+              <div className={cn('flex min-w-0 flex-col gap-10 lg:gap-12', flip && 'lg:order-2')}>
+                {roles.map((role) => (
+                  <div key={role.id} id={role.id} className="flex flex-col gap-3">
+                    <h2 className="text-section text-text">{role.title}</h2>
+                    <p className="max-w-xl text-pretty text-base leading-relaxed text-text-muted">
+                      {role.desc}
+                    </p>
+                    <CheckList items={[role.fact]} className="mt-1" />
+                  </div>
                 ))}
-              </Stagger>
+              </div>
+              <div className="min-w-0">{visual}</div>
             </div>
-          </div>
-        </div>
-      </section>
+          </Section>
+        );
+      })}
 
-      <GiantCTA station="mark" title="Find out what it looks like for your role." />
-
-      <MarketingFooter />
-    </div>
+      <CtaBand title="Find out what it looks like for your role." />
+    </>
   );
 }
 
-function IconChart() {
+/** Every role on the page, linked to its section. */
+function RoleIndex() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <path d="M4 20V10M12 20V4M20 20v-7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function IconTarget() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <circle cx="12" cy="12" r="8" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="12" cy="12" r="0.5" fill="currentColor" />
-    </svg>
-  );
-}
-function IconSend() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <path d="M21 3L3 10.5l7.5 3L14 21l7-18z" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function IconGear() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <circle cx="12" cy="12" r="3" />
-      <path
-        d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-function IconMegaphone() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <path d="M3 11v2a2 2 0 002 2h1l3 5V4L6 9H5a2 2 0 00-2 2z" strokeLinejoin="round" />
-      <path d="M14 8a4 4 0 010 8M18 5a8 8 0 010 14" strokeLinecap="round" />
-    </svg>
-  );
-}
-function IconRocket() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <path d="M12 2c2 2 4 6 4 10-1 1-2.5 2-4 2s-3-1-4-2c0-4 2-8 4-10z" strokeLinejoin="round" />
-      <path d="M8 15l-3 3 2 2 3-3M16 15l3 3-2 2-3-3" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="12" cy="9" r="1.5" />
-    </svg>
+    <nav
+      aria-labelledby="role-index-title"
+      className="rounded-lg border border-border bg-surface-elevated p-5 sm:p-6"
+    >
+      <p id="role-index-title" className="text-sm font-semibold text-primary">
+        Who it&apos;s for
+      </p>
+      <ul className="mt-2 grid sm:grid-cols-2 sm:gap-x-8">
+        {GROUPS.flatMap((group) => group.roles).map((role) => (
+          <li
+            key={role.id}
+            className="border-b border-border last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
+          >
+            <a
+              href={`#${role.id}`}
+              className="group flex min-h-[56px] items-center justify-between gap-4 py-3 font-heading text-base font-semibold text-text transition-colors duration-150 hover:text-primary"
+            >
+              {role.title}
+              <ArrowDown
+                className="h-4 w-4 shrink-0 text-text-muted transition-colors duration-150 group-hover:text-primary"
+                aria-hidden="true"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

@@ -1,62 +1,39 @@
-import { FadeIn } from './motion.jsx';
+import { PageHero } from './PageHero.jsx';
+import { Section } from './Section.jsx';
+import { TEXT_LINK } from './textLink.js';
 
 /**
- * A bound document in the storybook: a short deep-toned cover strip with
- * the title, then the readable page — a floating glass card over the Signal
- * World's quiet drift — holding the sections. Legal text stays a plain,
- * quiet document — the 3D theatre is for the story pages, not for terms
- * people need to actually read.
+ * A legal page: the title with its date, a note on what the document is, and
+ * the numbered sections as plain running text. LegalSections go inside.
  */
 export function LegalDoc({ title, updated, children }) {
   return (
     <>
-      <section
-        data-chapter
-        data-chapter-title={title}
-        data-station="drift"
-        data-station-side="0"
-        className="relative text-white"
-      >
-        <div className="mx-auto max-w-[900px] px-6 pb-14 pt-20 sm:pt-24">
-          <FadeIn as="p" whileInView={false} className="text-xs font-bold uppercase tracking-[0.22em] text-mauve-magic">
-            Document
-          </FadeIn>
-          <FadeIn as="h1" whileInView={false} delay={0.1} className="mt-5 text-[clamp(2.4rem,6vw,5rem)] font-extrabold uppercase leading-[0.95] tracking-tight">
-            {title}
-          </FadeIn>
-          <FadeIn as="p" whileInView={false} delay={0.2} className="story-narration mt-5 text-lg text-mauve-2/90">
-            Last updated {updated}
-          </FadeIn>
-        </div>
-      </section>
-
-      <section className="relative pb-16 text-text sm:pb-24">
-        <div className="mx-auto max-w-[948px] px-3 sm:px-6">
-          <div className="story-glass px-6 py-12 sm:px-10 sm:py-16">
-            <p className="rounded-md border border-border bg-surface px-4 py-3 text-xs leading-relaxed text-text-muted">
-              This describes how DataPit actually handles data today, in plain language, and we keep
-              it current as the product changes. It hasn't been reviewed by outside counsel, so if you
-              need a formal legal review for your own compliance purposes,{' '}
-              <a href="/contact" className="font-medium text-primary hover:underline">
-                contact us
-              </a>{' '}
-              and we'll work with you directly.
-            </p>
-            <div className="mt-12 flex flex-col gap-12">{children}</div>
-          </div>
-        </div>
-      </section>
+      <PageHero eyebrow="Document" title={title} note={`Last updated ${updated}`} width="content" />
+      <Section width="content" spacing="sm">
+        <p className="max-w-[44rem] rounded-lg bg-surface-tint px-5 py-4 text-[15px] leading-relaxed text-text sm:px-6 sm:py-5">
+          This describes how DataPit actually handles data today, in plain language, and we keep it
+          current as the product changes. It hasn&apos;t been reviewed by outside counsel, so if you
+          need a formal legal review for your own compliance purposes,{' '}
+          <a href="/contact" className={TEXT_LINK}>
+            contact us
+          </a>{' '}
+          and we&apos;ll work with you directly.
+        </p>
+        <div className="mt-10 sm:mt-14">{children}</div>
+      </Section>
     </>
   );
 }
 
+/** One numbered section: heading on the left on wide screens, text on the right. */
 export function LegalSection({ title, children }) {
   return (
-    <div className="grid grid-cols-1 gap-4 border-t border-border pt-8 sm:grid-cols-[220px_1fr] sm:gap-10">
-      <h2 className="text-lg font-bold leading-snug text-text">{title}</h2>
-      <div className="max-w-[620px] text-sm leading-relaxed text-text-muted [&_p]:mb-3 [&_p:last-child]:mb-0">
+    <section className="grid grid-cols-1 gap-3 border-t border-border py-8 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-12 md:py-10">
+      <h2 className="text-card text-text">{title}</h2>
+      <div className="max-w-[36rem] text-base leading-[1.7] text-text-muted [&>p]:mb-4 [&>p:last-child]:mb-0">
         {children}
       </div>
-    </div>
+    </section>
   );
 }

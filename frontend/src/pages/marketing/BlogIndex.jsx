@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { MarketingFooter } from '../../components/marketing/MarketingFooter.jsx';
-import { StoryCover } from '../../components/marketing/StoryCover.jsx';
+import { PageHero } from '../../components/marketing/PageHero.jsx';
+import { Section } from '../../components/marketing/Section.jsx';
 import { formatDay } from '../../components/marketing/ContentArticle.jsx';
 import { CONTENT_PAGES } from '../../content/registry.generated.js';
 
@@ -10,51 +10,39 @@ export function BlogIndex() {
     b.updated.localeCompare(a.updated),
   );
   return (
-    <div className="min-h-screen">
-      <StoryCover
-        station="crystals"
+    <>
+      <PageHero
         eyebrow="Guides"
+        title="Prospecting guides."
         sub="Practical guides to B2B prospecting: finding and checking work email addresses, building contact lists and running outreach that gets replies."
-        lines={[
-          { content: 'Prospecting' },
-          {
-            content: <span className="bg-gradient-brand bg-clip-text text-transparent">guides.</span>,
-            className: 'sm:ml-[6vw]',
-          },
-        ]}
+        width="content"
       />
-      <section
-        data-chapter
-        data-chapter-title="All guides"
-        data-station="drift"
-        data-station-side="0"
-        className="relative py-6 text-text sm:py-10"
-      >
-        <div className="mx-auto max-w-[948px] px-3 sm:px-6">
-          <div className="story-glass px-6 py-12 sm:px-12 sm:py-16">
-            {posts.length === 0 ? (
-              <p className="text-base text-text-muted">The first guides are on their way.</p>
-            ) : (
-              <ul className="flex flex-col divide-y divide-border">
-                {posts.map((post) => (
-                  <li key={post.path} className="py-6 first:pt-0 last:pb-0">
-                    <Link to={post.path} className="group block">
-                      <h2 className="text-xl font-extrabold leading-snug text-text group-hover:text-primary">
-                        {post.title.replace(/ \| DataPit$/, '')}
-                      </h2>
-                      <p className="mt-2 text-sm leading-relaxed text-text-muted">{post.description}</p>
-                      <p className="mt-2 text-xs text-text-muted">
-                        Updated <time dateTime={post.updated}>{formatDay(post.updated)}</time>
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </section>
-      <MarketingFooter />
-    </div>
+      <Section width="content" spacing="sm">
+        {posts.length === 0 ? (
+          <p className="text-base text-text-muted">The first guides are on their way.</p>
+        ) : (
+          <ul className="divide-y divide-border border-y border-border">
+            {posts.map((post) => (
+              <li key={post.path}>
+                <Link
+                  to={post.path}
+                  className="group grid gap-x-12 gap-y-2 rounded-sm py-7 md:grid-cols-[minmax(0,1fr)_auto]"
+                >
+                  <h2 className="max-w-[40rem] text-card text-text group-hover:text-primary group-hover:underline group-hover:decoration-primary/40 group-hover:underline-offset-4">
+                    {post.title.replace(/ \| DataPit$/, '')}
+                  </h2>
+                  <p className="max-w-[40rem] text-base leading-relaxed text-text-muted">
+                    {post.description}
+                  </p>
+                  <p className="text-sm text-text-muted md:col-start-2 md:row-start-1 md:pt-1">
+                    Updated <time dateTime={post.updated}>{formatDay(post.updated)}</time>
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+    </>
   );
 }

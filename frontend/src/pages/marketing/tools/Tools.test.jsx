@@ -33,7 +33,7 @@ const ROLE = {
 };
 
 function checkRow(name) {
-  return screen.getByText(name, { selector: 'span.font-bold' }).closest('li');
+  return screen.getAllByRole('listitem').find((li) => li.textContent.startsWith(`${name}:`));
 }
 
 describe('EmailVerifierTool', () => {
