@@ -26,11 +26,19 @@ const { ConsoleSpanExporter } = sdkTraceNodePkg;
 const { Resource } = resourcesPkg;
 const { ATTR_SERVICE_NAME } = semanticConventionsPkg;
 
-// Real deployments set OTEL_EXPORTER_OTLP_ENDPOINT to point at a collector
-// (Jaeger, Tempo, Honeycomb, ...) — standard OpenTelemetry env var, no code
-// change needed to switch targets. Without it, spans print to the console,
-// which is what makes the async paths (reveal, sequence tick) inspectable
+// Set OTEL_EXPORTER_OTLP_ENDPOINT to send traces to a collector (Jaeger,
+// Tempo, Honeycomb, ...) — standard OpenTelemetry env var, no code change
+// needed to switch targets. Or set OTEL_CONSOLE=1 to print spans to the
+// console, which makes the async paths (reveal, sequence tick) inspectable
 // locally without standing up a full tracing backend.
+//
+// With neither set, tracing is skipped entirely: in production the console
+// exporter dumped every span to stdout (~1 GB of PM2 logs) and the
+// instrumentation overhead bought nothing.
+// (NODE_ENV is not reliable here: this file runs before .env is loaded.)
+const tracingEnabled =
+  Boolean(process.env.OTEL_EXPORTER_OTLP_ENDPOINT) || process.env.OTEL_CONSOLE === '1';
+
 const exporter = process.env.OTEL_EXPORTER_OTLP_ENDPOINT
   ? new OTLPTraceExporter()
   : new ConsoleSpanExporter();
@@ -57,8 +65,10 @@ const sdk = new NodeSDK({
   ],
 });
 
-sdk.start();
+if (tracingEnabled) {
+  sdk.start();
 
-const shutdown = () => sdk.shutdown().finally(() => process.exit(0));
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
+  const shutdown = () => sdk.shutdown().finally(() => process.exit(0));
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
+}

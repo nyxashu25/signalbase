@@ -47,9 +47,10 @@ Deploy: `git pull`, `npm ci` (backend: `npx prisma migrate deploy`),
 - **Traces** — OpenTelemetry, auto-instrumented (HTTP, Express, Prisma,
   ioredis) via `backend/src/tracing.js`, preloaded with `node --import`
   ahead of the app itself so instrumentation can patch modules before
-  they're first used. Spans print to the console by default; set
-  `OTEL_EXPORTER_OTLP_ENDPOINT` to ship them to a real collector (Jaeger,
-  Tempo, Honeycomb, ...) instead — no code change needed. The `fs`
+  they're first used. Off by default; set `OTEL_EXPORTER_OTLP_ENDPOINT` to
+  ship them to a real collector (Jaeger, Tempo, Honeycomb, ...), or
+  `OTEL_CONSOLE=1` to print them to the console. Set either in the
+  process's environment: `backend/.env` is loaded too late. The `fs`
   instrumentation is deliberately disabled (traces every file read,
   including Node's own module resolution — hundreds of thousands of
   zero-value spans at startup otherwise).

@@ -19,8 +19,23 @@ import {
 
 // Additional queue processors (crm-sync) register here starting in Phase 05.
 
+async function waitForIndices() {
+  // Elasticsearch can take 1-2 min to come back after a server-wide restart
+  // (e.g. unattended-upgrades). Wait for it instead of exiting and crash-looping.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await ensureIndices();
+      return;
+    } catch (err) {
+      if (attempt >= 60) throw err;
+      logger.warn({ attempt, err: err.message }, 'Elasticsearch not ready, retrying in 5s');
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
 async function main() {
-  await ensureIndices();
+  await waitForIndices();
 
   const esIndexWorker = new Worker('es-index', esIndexProcessor, { connection: bullConnection });
   esIndexWorker.on('completed', (job) => {
@@ -55,7 +70,10 @@ async function main() {
     connection: bullConnection,
   });
   databaseImportWorker.on('failed', (job, err) => {
-    logger.error({ jobId: job?.id, batchId: job?.data?.batchId, err }, 'database-import job failed');
+    logger.error(
+      { jobId: job?.id, batchId: job?.data?.batchId, err },
+      'database-import job failed',
+    );
   });
 
   const monthlyGrantWorker = new Worker('monthly-grant', monthlyGrantProcessor, {
