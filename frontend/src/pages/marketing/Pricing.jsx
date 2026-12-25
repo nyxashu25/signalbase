@@ -5,6 +5,7 @@ import { AnimatedCreditLedgerMockup } from '../../components/marketing/AnimatedC
 import { CtaBand } from '../../components/marketing/CtaBand.jsx';
 import { FaqSection } from '../../components/marketing/FaqSection.jsx';
 import { FeatureRow } from '../../components/marketing/FeatureRow.jsx';
+import { FilmBand } from '../../components/marketing/FilmBand.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Section, SectionHeading } from '../../components/marketing/Section.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -27,6 +28,7 @@ import {
   formatCount,
   pricingSummary,
 } from '../../data/facts.js';
+import { filmById } from '../../data/films.js';
 import { TEXT_LINK } from '../../components/marketing/textLink.js';
 
 const CADENCE_LABEL = { MONTH: 'month', QUARTER: 'quarter', YEAR: 'year' };
@@ -365,7 +367,7 @@ export function Pricing() {
         aside={<p className="text-lead text-text-muted">{pricingSummary()}</p>}
       />
 
-      <Section spacing="sm">
+      <Section id="plans" spacing="sm">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <h2 className="text-section text-text">The plans</h2>
           <IntervalSwitch value={billingIntervalChoice} onChange={setBillingIntervalChoice} />
@@ -383,6 +385,13 @@ export function Pricing() {
           saves {discountPercent('QUARTER')}% and annual billing saves {discountPercent('YEAR')}%.
         </p>
       </Section>
+
+      <FilmBand
+        film={filmById('pricing')}
+        tone="lavender"
+        title="How seats and credits add up"
+        sub="A team of six, someone working alone, and two ways to pay less."
+      />
 
       <Section tone="mist">
         <PlanComparison />

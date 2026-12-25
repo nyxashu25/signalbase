@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 
-// jsdom has no window.matchMedia. Components read prefers-reduced-motion
-// through it; this one always answers "no preference".
+// jsdom has no window.matchMedia. The video player asks it how wide the
+// window is; this one always answers no, as on a phone.
 if (typeof globalThis.matchMedia === 'undefined') {
   globalThis.matchMedia = (query) => ({
     matches: false,
@@ -15,20 +15,6 @@ if (typeof globalThis.matchMedia === 'undefined') {
       return false;
     },
   });
-}
-
-// jsdom has no IntersectionObserver, which the product previews use to pause
-// off screen (components/marketing/onScreen.js). They count as on screen
-// until it reports otherwise, so a no-op stub is enough.
-if (typeof globalThis.IntersectionObserver === 'undefined') {
-  globalThis.IntersectionObserver = class IntersectionObserver {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-    takeRecords() {
-      return [];
-    }
-  };
 }
 
 // Same story for ResizeObserver, which cmdk's command palette calls on mount.

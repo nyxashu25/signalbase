@@ -413,3 +413,51 @@ body {
 .help-prose tr:last-child td {
   border-bottom: 0;
 }
+
+/* The position bar of the video player (components/marketing/FilmPlayer.jsx):
+   a thin line across the player with a 24px tall target. */
+.film-position {
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  background:
+    linear-gradient(var(--dp-primary), var(--dp-primary)) 0 50% / var(--played, 0%) 4px no-repeat,
+    linear-gradient(var(--dp-border), var(--dp-border)) 0 50% / 100% 4px no-repeat;
+}
+.film-position:disabled {
+  cursor: default;
+}
+/* Inside the bar: around it, the player's edge and the film would cut it off. */
+.film-position:focus-visible {
+  outline-offset: -2px;
+}
+.film-position::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  border-radius: 50%;
+  background: var(--dp-primary);
+}
+.film-position::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dp-primary);
+}
+.film-position:disabled::-webkit-slider-thumb {
+  visibility: hidden;
+}
+.film-position:disabled::-moz-range-thumb {
+  visibility: hidden;
+}
+
+/* High-contrast mode drops the line and the handle unless they opt out. */
+@media (forced-colors: active) {
+  .film-position {
+    --dp-primary: CanvasText;
+    --dp-border: GrayText;
+    forced-color-adjust: none;
+  }
+}

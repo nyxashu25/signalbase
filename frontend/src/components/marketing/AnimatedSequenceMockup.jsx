@@ -73,7 +73,7 @@ export function AnimatedSequenceMockup({ className = '' }) {
 }
 
 /** The numbered steps of the sample sequence. */
-export function StepTimeline() {
+function StepTimeline() {
   return (
     <div>
       {STEPS.map((step, i) => (

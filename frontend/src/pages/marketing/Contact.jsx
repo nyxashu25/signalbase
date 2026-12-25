@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { useSubmitContactRequestMutation } from '../../api/marketingApi.js';
+import { FilmBand } from '../../components/marketing/FilmBand.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { cn } from '../../components/ui/cn.js';
+import { filmById } from '../../data/films.js';
 
 export function Contact() {
   const [form, setForm] = useState({ name: '', email: '', company: '', message: '' });
@@ -19,85 +21,95 @@ export function Contact() {
   }
 
   return (
-    <PageHero
-      // As tall as the form, and aligned to its top, so nothing jumps when an
-      // error or the confirmation changes the card's height.
-      className="lg:min-h-[666px] lg:[&>div]:items-start"
-      eyebrow="Contact"
-      title="Talk to us."
-      sub="Use this form to ask about a plan, a bulk credit package, or whether DataPit fits your workflow. We'll reply by email."
-      aside={
-        <div className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-8">
-          {isSuccess ? (
-            <div role="status" className="flex items-start gap-4 py-4">
-              <CircleCheck className="mt-0.5 h-7 w-7 shrink-0 text-success" aria-hidden="true" />
-              <div className="min-w-0">
-                <h2 className="text-card text-text">Message sent</h2>
-                <p className="mt-2 break-words text-base leading-relaxed text-text-muted">
-                  Thanks — we&apos;ll reply to {form.email} shortly.
-                </p>
+    <>
+      <PageHero
+        // As tall as the form, and aligned to its top, so nothing jumps when an
+        // error or the confirmation changes the card's height.
+        className="lg:min-h-[666px] lg:[&>div]:items-start"
+        eyebrow="Contact"
+        title="Talk to us."
+        sub="Use this form to ask about a plan, a bulk credit package, or whether DataPit fits your workflow. We'll reply by email."
+        aside={
+          <div
+            id="contact-form"
+            className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-8"
+          >
+            {isSuccess ? (
+              <div role="status" className="flex items-start gap-4 py-4">
+                <CircleCheck className="mt-0.5 h-7 w-7 shrink-0 text-success" aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="text-card text-text">Message sent</h2>
+                  <p className="mt-2 break-words text-base leading-relaxed text-text-muted">
+                    Thanks — we&apos;ll reply to {form.email} shortly.
+                  </p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <Field
+                    label="Name"
+                    autoComplete="name"
+                    required
+                    value={form.name}
+                    onChange={update('name')}
+                  />
+                  <Field
+                    label="Work email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={form.email}
+                    onChange={update('email')}
+                  />
+                </div>
                 <Field
-                  label="Name"
-                  autoComplete="name"
-                  required
-                  value={form.name}
-                  onChange={update('name')}
+                  label="Company"
+                  autoComplete="organization"
+                  value={form.company}
+                  onChange={update('company')}
                 />
                 <Field
-                  label="Work email"
-                  type="email"
-                  autoComplete="email"
+                  label="Message"
+                  as="textarea"
                   required
-                  value={form.email}
-                  onChange={update('email')}
+                  rows={5}
+                  value={form.message}
+                  onChange={update('message')}
                 />
-              </div>
-              <Field
-                label="Company"
-                autoComplete="organization"
-                value={form.company}
-                onChange={update('company')}
-              />
-              <Field
-                label="Message"
-                as="textarea"
-                required
-                rows={5}
-                value={form.message}
-                onChange={update('message')}
-              />
 
-              {error && (
-                <p
-                  role="alert"
-                  className="flex items-start gap-2.5 text-[15px] leading-relaxed text-danger"
+                {error && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2.5 text-[15px] leading-relaxed text-danger"
+                  >
+                    <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0">
+                      {error.data?.error?.message || 'Something went wrong — please try again.'}
+                    </span>
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="hero"
+                  size="xl"
+                  loading={isLoading}
+                  className="w-full sm:w-auto sm:self-start"
                 >
-                  <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0">
-                    {error.data?.error?.message || 'Something went wrong — please try again.'}
-                  </span>
-                </p>
-              )}
-
-              <Button
-                type="submit"
-                variant="hero"
-                size="xl"
-                loading={isLoading}
-                className="w-full sm:w-auto sm:self-start"
-              >
-                {isLoading ? 'Sending…' : 'Send message'}
-              </Button>
-            </form>
-          )}
-        </div>
-      }
-    />
+                  {isLoading ? 'Sending…' : 'Send message'}
+                </Button>
+              </form>
+            )}
+          </div>
+        }
+      />
+      <FilmBand
+        film={filmById('contact')}
+        title="Not sure what to write?"
+        sub="One question is enough. Here's one."
+      />
+    </>
   );
 }
 

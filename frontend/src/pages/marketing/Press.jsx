@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, Download } from 'lucide-react';
+import { FilmPlayer } from '../../components/marketing/FilmPlayer.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Container } from '../../components/marketing/Section.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -12,8 +13,11 @@ import {
   PROFILES,
   glanceFacts,
 } from '../../data/facts.js';
+import { filmById } from '../../data/films.js';
 import { PLANS } from '../../data/plans.js';
 import { TEXT_LINK } from '../../components/marketing/textLink.js';
+
+const FILM = filmById('press');
 
 // The company description in three lengths (data/facts.js), so a writer can
 // paste whichever fits and every profile reads the same.
@@ -211,6 +215,7 @@ export function Press() {
         eyebrow="Press kit"
         title="DataPit press kit."
         sub="Logos, product images, key facts and ready-to-use descriptions of DataPit. You're welcome to use all of it when you write about us."
+        aside={FILM && <FilmPlayer film={FILM} priority />}
       />
 
       <Container className="py-4 sm:py-6">

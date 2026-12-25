@@ -5,7 +5,7 @@ import { useId, useRef, useState } from 'react';
 import { Check, CircleCheck, CircleX, Info, Minus, TriangleAlert, X } from 'lucide-react';
 import { useVerifyEmailPublicMutation } from '../../../api/marketingApi.js';
 import { FREE_PLAN_MONTHLY_CREDITS } from '../../../data/plans.js';
-import { formatCount } from '../../../data/facts.js';
+import { LIVE, formatCount } from '../../../data/facts.js';
 import { cn } from '../../../components/ui/cn.js';
 import { SignupCta, StatusTag, SubmitButton, ToolError, ToolField, ToolPanel } from './toolUi.jsx';
 
@@ -269,7 +269,7 @@ export function EmailVerifierTool() {
           <Result result={data} />
           <SignupCta
             title="Need contacts, not just checks?"
-            text={`Find people at any company in DataPit and reveal their verified work email. The Free plan includes ${formatCount(FREE_PLAN_MONTHLY_CREDITS)} credits a month.`}
+            text={`Find people at any company in DataPit and reveal their ${LIVE.emailVerification ? 'verified ' : ''}work email. The Free plan includes ${formatCount(FREE_PLAN_MONTHLY_CREDITS)} credits a month.`}
           />
         </>
       )}

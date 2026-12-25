@@ -555,7 +555,7 @@ function TeamAudit({ reasonLabels }) {
   return (
     <SettingsSection
       title="Team credit audit"
-      description="Every teammate's credit spend on this workspace's shared balance."
+      description="What each teammate has spent, and on what."
       footer={<ExportCsvButton path="/workspace/audit/export" label="Download team audit" />}
     >
       <TableFrame className="-mx-5 -my-4 rounded-none border-0">

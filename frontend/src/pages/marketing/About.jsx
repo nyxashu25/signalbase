@@ -1,7 +1,11 @@
 import { CtaBand } from '../../components/marketing/CtaBand.jsx';
+import { FilmPlayer } from '../../components/marketing/FilmPlayer.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Section, SectionHeading } from '../../components/marketing/Section.jsx';
+import { filmById } from '../../data/films.js';
 import { LIVE, glanceFacts } from '../../data/facts.js';
+
+const FILM = filmById('about');
 
 const PRINCIPLES = [
   {
@@ -25,6 +29,7 @@ export function About() {
         eyebrow="About DataPit"
         title="We got tired of guessing what we paid for."
         sub="DataPit started from a simple complaint: sales data tools make it hard to see what you paid for. We built the credit ledger first and the search product around it, so every charge is a row you can read."
+        aside={FILM && <FilmPlayer film={FILM} priority />}
       />
 
       <Section>

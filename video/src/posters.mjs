@@ -1,0 +1,42 @@
+// The moment of each film that its page shows until someone presses play, in
+// seconds. A film never starts by itself, so this picture is what most
+// visitors see: pick one that says what the film is about, with nothing half
+// typed or on the move, in both cuts. The play button covers the middle.
+// Kept apart from the films, so a new picture needs no new render.
+export const POSTERS = {
+  home: 9.2,
+  demo: 15.8,
+  product: 16,
+  pricing: 11.6,
+  solutions: 10,
+  about: 26,
+  contact: 4.5,
+  guides: 13.8,
+  press: 1.2,
+  'people-search': 7.5,
+  'email-finder': 12,
+  'email-verifier': 10.5,
+  'chrome-extension': 5,
+  'sales-leaders': 13,
+  'account-executives': 3,
+  marketers: 20.2,
+  revops: 13,
+  founders: 13.5,
+  'vs-apollo': 3,
+  'vs-zoominfo': 4,
+  'alt-apollo': 10,
+  'alt-cognism': 13.5,
+  'alt-hunter': 8.2,
+  'alt-lusha': 10.5,
+  'alt-rocketreach': 13.5,
+  'alt-seamless-ai': 19.5,
+  'alt-zoominfo': 20,
+  'guide-find-email': 16.5,
+  'guide-verify-email': 22.5,
+  'guide-bounce-rate': 11,
+  'guide-deliverability': 16.5,
+  'guide-prospect-list': 5,
+  'guide-templates': 13.5,
+  'guide-follow-ups': 22.5,
+  'guide-data-provider': 13.5,
+};

@@ -3,11 +3,13 @@ import { AnimatedCreditLedgerMockup } from '../../components/marketing/AnimatedC
 import { AnimatedRevealMockup } from '../../components/marketing/AnimatedRevealMockup.jsx';
 import { AnimatedSearchMockup } from '../../components/marketing/AnimatedSearchMockup.jsx';
 import { CtaBand } from '../../components/marketing/CtaBand.jsx';
+import { FilmBand } from '../../components/marketing/FilmBand.jsx';
 import { CheckList } from '../../components/marketing/FeatureRow.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Section } from '../../components/marketing/Section.jsx';
 import { cn } from '../../components/ui/cn.js';
 import { CREDIT_COSTS, LIVE, formatCount } from '../../data/facts.js';
+import { filmById } from '../../data/films.js';
 import { BILLING_INTERVALS, FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
 
 const ANNUAL_DISCOUNT = Math.round(BILLING_INTERVALS.find((i) => i.key === 'YEAR').discount * 100);
@@ -84,6 +86,12 @@ export function Solutions() {
         aside={<RoleIndex />}
       />
 
+      <FilmBand
+        film={filmById('solutions')}
+        title="What each role comes for"
+        sub="A founder, a rep, a marketer, a sales lead and RevOps, all in the same workspace."
+      />
+
       {GROUPS.map(({ visual, roles }, i) => {
         const flip = i % 2 === 1;
         const last = i === GROUPS.length - 1;
@@ -130,6 +138,7 @@ function RoleIndex() {
   return (
     <nav
       aria-labelledby="role-index-title"
+      id="roles"
       className="rounded-lg border border-border bg-surface-elevated p-5 sm:p-6"
     >
       <p id="role-index-title" className="text-sm font-semibold text-primary">

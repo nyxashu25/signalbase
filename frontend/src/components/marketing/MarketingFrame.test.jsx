@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, screen, within } from '@testing-library/react';
+import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { MarketingFrame } from './MarketingFrame.jsx';
 import { authenticatedState, renderWithProviders } from '../../test/testUtils.jsx';
@@ -72,5 +73,47 @@ describe('MarketingFrame', () => {
       }),
     );
     expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('starts a page opened from a link at the top, and leaves Back alone', async () => {
+    const user = userEvent.setup();
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    let navigate;
+    function Screen({ children }) {
+      navigate = useNavigate();
+      return <MarketingFrame>{children}</MarketingFrame>;
+    }
+    // Two frames, as for a public page and the sign-in screen.
+    renderWithProviders(
+      <Routes>
+        <Route
+          path="/about"
+          element={
+            <Screen>
+              <Link to="/login">To sign-in</Link>
+            </Screen>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <div>
+              <Screen>Sign in</Screen>
+            </div>
+          }
+        />
+      </Routes>,
+      { route: '/about' },
+    );
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('link', { name: 'To sign-in' }));
+    expect(screen.getByText('Sign in')).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith(0, 0);
+
+    act(() => navigate(-1));
+    expect(screen.getByRole('link', { name: 'To sign-in' })).toBeInTheDocument();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    scrollTo.mockRestore();
   });
 });

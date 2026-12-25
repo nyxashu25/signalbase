@@ -1,20 +1,5 @@
-import {
-  Building2,
-  Check,
-  Coins,
-  CreditCard,
-  LayoutDashboard,
-  ListChecks,
-  Loader2,
-  Mail,
-  Menu,
-  Search,
-  Send,
-  Settings,
-  Users,
-} from 'lucide-react';
-import { CREDIT_COSTS, LIVE, formatCount } from '../../data/facts.js';
-import { Logo } from '../Logo.jsx';
+import { Coins, Mail, Menu, Search } from 'lucide-react';
+import { CREDIT_COSTS, formatCount } from '../../data/facts.js';
 import { LetterAvatar } from '../ui/LetterAvatar.jsx';
 import { cn } from '../ui/cn.js';
 
@@ -28,37 +13,28 @@ import { cn } from '../ui/cn.js';
 // to the frame, not the window: PREVIEW_BODY makes the frame's body a size
 // container, and `[@container_(min-width:…)]:` classes query it. 560px is
 // where tables get their columns (620px for people, whose e-mails are long),
-// 840px where the app's sidebar fits.
+// 840px where the app drops its menu button.
 
 /** `bodyClassName` for a ProductFrame: the app's own palette and radii. */
 export const PREVIEW_BODY = 'app-shell bg-bg [container-type:inline-size]';
 
-/** The list the tour saves a contact to, and the sequence built from it. */
+/** The list a sequence is built from. */
 export const SAMPLE_LIST = 'Q3 outbound — Marketing leaders';
 
 const BUTTON_TONES = {
   primary: 'bg-primary text-on-primary',
-  primaryActive: 'bg-primary-hover text-on-primary',
   secondary: 'border border-control-border/70 bg-surface-elevated text-text',
-  secondaryActive: 'border border-control-border bg-surface-hover text-text',
 };
 
 const BUTTON_SIZES = { sm: 'h-8', md: 'h-9', lg: 'h-10' };
 
-export function PreviewButton({
-  tone = 'secondary',
-  size = 'sm',
-  icon: Icon,
-  className,
-  children,
-}) {
+export function PreviewButton({ tone = 'secondary', size = 'sm', icon: Icon, children }) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-semibold transition-colors duration-150',
+        'inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-[13px] font-semibold',
         BUTTON_SIZES[size],
         BUTTON_TONES[tone],
-        className,
       )}
     >
       {Icon && <Icon className="h-3.5 w-3.5 shrink-0" />}
@@ -128,67 +104,18 @@ export function PreviewHeader({ title, subtitle, children }) {
   );
 }
 
-/** The app's top bar. `changed` marks the credit balance just after a spend. */
-export function PreviewTopBar({ credits, changed = false }) {
+/** The app's top bar. */
+export function PreviewTopBar({ credits }) {
   return (
     <div className="flex h-12 items-center gap-3 border-b border-border bg-surface-elevated px-3 [@container_(min-width:560px)]:px-4">
       <Menu className="h-5 w-5 shrink-0 text-text-muted [@container_(min-width:840px)]:hidden" />
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text">
         Sample workspace
       </span>
-      <span
-        className={cn(
-          'flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-semibold text-text transition-colors duration-200',
-          changed ? 'border-primary bg-primary/10' : 'border-border bg-surface-elevated',
-        )}
-      >
+      <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface-elevated px-2.5 text-[13px] font-semibold text-text">
         <Coins className="h-3.5 w-3.5 text-primary" />
         <span className="tabular-nums">{formatCount(credits)} credits</span>
       </span>
-    </div>
-  );
-}
-
-const NAV = [
-  { key: 'home', label: 'Home', icon: LayoutDashboard },
-  { key: 'people', label: 'People', icon: Users, group: 'Prospect' },
-  { key: 'companies', label: 'Companies', icon: Building2 },
-  { key: 'lists', label: 'Lists', icon: ListChecks },
-  // In the previews only once sending is live (data/facts.js LIVE).
-  LIVE.sequenceSending && { key: 'sequences', label: 'Sequences', icon: Send, group: 'Engage' },
-  { key: 'billing', label: 'Billing', icon: CreditCard, group: 'Account' },
-  { key: 'settings', label: 'Settings', icon: Settings },
-].filter(Boolean);
-
-/** The app's sidebar, in frames wide enough for one. `next` looks hovered. */
-export function PreviewSidebar({ active, next }) {
-  return (
-    <div className="hidden w-48 shrink-0 border-r border-border bg-surface-elevated [@container_(min-width:840px)]:block">
-      <div className="flex h-12 items-center border-b border-border px-4">
-        <Logo className="h-7 w-auto" />
-      </div>
-      <div className="flex flex-col gap-0.5 p-3">
-        {NAV.map(({ key, label, icon: Icon, group }) => (
-          <div key={key}>
-            {group && (
-              <p className="px-2.5 pb-1 pt-3 text-[13px] font-medium text-text-muted">{group}</p>
-            )}
-            <span
-              className={cn(
-                'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-150',
-                key === active
-                  ? 'bg-primary/10 text-primary'
-                  : key === next
-                    ? 'bg-surface-hover text-text'
-                    : 'text-text-muted',
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {label}
-            </span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -215,7 +142,7 @@ export const tdClass = cn(CELL, 'py-2.5 text-sm');
 export const trClass = 'border-t border-border';
 
 /** Around a letter tile: phones give its room to the name instead. */
-export const TILE = 'hidden shrink-0 [@container_(min-width:440px)]:inline-flex';
+const TILE = 'hidden shrink-0 [@container_(min-width:440px)]:inline-flex';
 
 /** Name over job title, beside the initials tile the app gives everyone. */
 export function PersonCell({ name, title, titleClassName }) {
@@ -246,16 +173,14 @@ function maskEmail(email) {
 }
 
 /**
- * The people table. Each row: `{ name, title, company, email, state, list,
- * focus }`, where `state` is masked | revealing | revealed, `list` is idle |
- * added, and `focus` marks the row being worked on. In a narrow frame the
- * e-mail moves to a line of its own under the name; in a middling one the
- * name column takes what the others leave and truncates.
+ * The people table. Each row: `{ name, title, company, email, revealed }`.
+ * In a narrow frame the e-mail moves to a line of its own under the name; in
+ * a middling one the name column takes what the others leave and truncates.
  */
-export function PeopleTable({ rows, ...rest }) {
+export function PeopleTable({ rows }) {
   return (
     <PreviewCard>
-      <table className="block w-full text-left [@container_(min-width:620px)]:table" {...rest}>
+      <table className="block w-full text-left [@container_(min-width:620px)]:table">
         <thead className="hidden [@container_(min-width:620px)]:table-header-group">
           <tr>
             <th className={thClass}>Name</th>
@@ -279,22 +204,12 @@ export function PeopleTable({ rows, ...rest }) {
   );
 }
 
-function PersonRow({
-  name,
-  title,
-  company,
-  email,
-  state = 'masked',
-  list = 'idle',
-  focus = false,
-}) {
-  const revealed = state === 'revealed';
+function PersonRow({ name, title, company, email, revealed = false }) {
   return (
     <tr
       className={cn(
         trClass,
-        'grid grid-cols-[minmax(0,1fr)_auto] items-center transition-colors duration-150 [@container_(max-width:619.98px)]:first:border-t-0 [@container_(min-width:620px)]:table-row',
-        focus && 'bg-surface-hover',
+        'grid grid-cols-[minmax(0,1fr)_auto] items-center [@container_(max-width:619.98px)]:first:border-t-0 [@container_(min-width:620px)]:table-row',
       )}
     >
       <td
@@ -337,51 +252,18 @@ function PersonRow({
           'whitespace-nowrap pb-1 pl-0 text-right [@container_(min-width:620px)]:pb-2.5',
         )}
       >
-        {revealed ? (
-          <ListButton added={list === 'added'} focus={focus} />
-        ) : (
-          <RevealButton busy={state === 'revealing'} focus={focus} />
-        )}
+        {revealed ? <PreviewButton>+ List</PreviewButton> : <RevealButton />}
       </td>
     </tr>
   );
 }
 
-function RevealButton({ busy, focus }) {
-  if (busy) {
-    return (
-      <PreviewButton tone="primaryActive">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Revealing…
-      </PreviewButton>
-    );
-  }
+function RevealButton() {
   return (
-    <PreviewButton tone={focus ? 'primaryActive' : 'primary'}>
+    <PreviewButton tone="primary">
       <Mail className="hidden h-3.5 w-3.5 [@container_(min-width:340px)]:block" />
       Access email
       <span className="font-medium tabular-nums">{CREDIT_COSTS.REVEAL} cr</span>
     </PreviewButton>
-  );
-}
-
-function ListButton({ added, focus }) {
-  if (added) {
-    return (
-      <span className="inline-flex h-8 items-center text-[13px] font-semibold text-success">
-        ✓ Added
-      </span>
-    );
-  }
-  return <PreviewButton tone={focus ? 'secondaryActive' : 'secondary'}>+ List</PreviewButton>;
-}
-
-/** A status message as the app's toasts show one. */
-export function PreviewToast({ children }) {
-  return (
-    <div className="absolute right-3 top-3 flex max-w-[calc(100%-1.5rem)] items-start gap-2.5 rounded-md border border-border bg-surface-elevated px-3.5 py-2.5 text-[13px] font-semibold leading-5 text-text shadow-dp-md">
-      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-      <p>{children}</p>
-    </div>
   );
 }

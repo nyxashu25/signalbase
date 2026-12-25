@@ -52,7 +52,7 @@ export function AnimatedCreditLedgerMockup({ className = '' }) {
 }
 
 /** Billing's plan card: what the workspace is on, has left and has used. */
-export function LedgerSummary({ balance, used }) {
+function LedgerSummary({ balance, used }) {
   const usedPct = Math.round((used / (balance + used)) * 100);
   return (
     <PreviewCard className="mt-3 p-3 [@container_(min-width:560px)]:p-4">
@@ -86,7 +86,7 @@ function Metric({ label, value, className }) {
 }
 
 /** Billing's transaction history, newest first. */
-export function LedgerTable({ rows }) {
+function LedgerTable({ rows }) {
   return (
     <>
       <p className="mb-2 mt-4 text-sm font-semibold text-text">Transaction history</p>

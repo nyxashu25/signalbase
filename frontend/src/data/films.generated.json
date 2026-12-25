@@ -1,0 +1,212 @@
+{
+  "about": {
+    "v": "6bb26d2a",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Explore the product"
+  },
+  "account-executives": {
+    "v": "bf087241",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Build an account list"
+  },
+  "alt-apollo": {
+    "v": "35e2c75e",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare the workflows"
+  },
+  "alt-cognism": {
+    "v": "d58d4f59",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare Cognism and DataPit"
+  },
+  "alt-hunter": {
+    "v": "957082f1",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare Hunter and DataPit"
+  },
+  "alt-lusha": {
+    "v": "134216e1",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare Lusha and DataPit"
+  },
+  "alt-rocketreach": {
+    "v": "acc99295",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare costs for your team"
+  },
+  "alt-seamless-ai": {
+    "v": "9c4bb1f1",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare Seamless.AI and DataPit"
+  },
+  "alt-zoominfo": {
+    "v": "cd8bcc71",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare ZoomInfo and DataPit"
+  },
+  "chrome-extension": {
+    "v": "a80e86c3",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Add to Chrome"
+  },
+  "contact": {
+    "v": "759310f0",
+    "seconds": 20,
+    "cardAt": 17.6,
+    "action": "Send a message"
+  },
+  "demo": {
+    "v": "7675fc15",
+    "seconds": 72,
+    "cardAt": 69.6,
+    "action": "Start free"
+  },
+  "email-finder": {
+    "v": "fc9e0ef9",
+    "seconds": 35,
+    "cardAt": 32.7,
+    "action": "Find a work email"
+  },
+  "email-verifier": {
+    "v": "f005ee5b",
+    "seconds": 35,
+    "cardAt": 32.5,
+    "action": "Check an email"
+  },
+  "founders": {
+    "v": "98f3f658",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Start your first search"
+  },
+  "guide-bounce-rate": {
+    "v": "eaa3c828",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Read the bounce-rate guide"
+  },
+  "guide-data-provider": {
+    "v": "5abf8ff9",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Read the provider checklist"
+  },
+  "guide-deliverability": {
+    "v": "9c20ca67",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Read the deliverability guide"
+  },
+  "guide-find-email": {
+    "v": "675c75ae",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Read the email-finding guide"
+  },
+  "guide-follow-ups": {
+    "v": "b705d293",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Read the follow-up guide"
+  },
+  "guide-prospect-list": {
+    "v": "6a3c8ad4",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Build your prospect list"
+  },
+  "guide-templates": {
+    "v": "b8da60e7",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Browse the eight templates"
+  },
+  "guide-verify-email": {
+    "v": "e7e75491",
+    "seconds": 30,
+    "cardAt": 27.75,
+    "action": "Read the verification guide"
+  },
+  "guides": {
+    "v": "ae837662",
+    "seconds": 25,
+    "cardAt": 22.6,
+    "action": "Browse the guides"
+  },
+  "home": {
+    "v": "181ca6e6",
+    "seconds": 45,
+    "cardAt": 42,
+    "action": "Start free"
+  },
+  "marketers": {
+    "v": "6b5d17da",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Build a campaign list"
+  },
+  "people-search": {
+    "v": "1c7521ac",
+    "seconds": 35,
+    "cardAt": 33,
+    "action": "Try a people search"
+  },
+  "press": {
+    "v": "741c3b7d",
+    "seconds": 15,
+    "cardAt": 12.9,
+    "action": "Download a logo"
+  },
+  "pricing": {
+    "v": "e9782b37",
+    "seconds": 40,
+    "cardAt": 38,
+    "action": "Compare plans"
+  },
+  "product": {
+    "v": "a123b188",
+    "seconds": 45,
+    "cardAt": 43,
+    "action": "Try a people search"
+  },
+  "revops": {
+    "v": "47b71e2e",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Explore the team audit"
+  },
+  "sales-leaders": {
+    "v": "90ef2a39",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Compare team plans"
+  },
+  "solutions": {
+    "v": "d380e684",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Choose your role"
+  },
+  "vs-apollo": {
+    "v": "ad5edafc",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Read the Apollo comparison"
+  },
+  "vs-zoominfo": {
+    "v": "d0493fbb",
+    "seconds": 30,
+    "cardAt": 28,
+    "action": "Read the ZoomInfo comparison"
+  }
+}

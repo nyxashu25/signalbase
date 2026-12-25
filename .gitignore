@@ -23,3 +23,5 @@ Thumbs.db
 backend/prisma/dev.db
 backend/prisma/*.db-journal
 
+# The website's videos, about 100 MB: made in video/, copied to the server by hand
+frontend/public/assets/films/

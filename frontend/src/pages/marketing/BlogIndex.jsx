@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
+import { FilmPlayer } from '../../components/marketing/FilmPlayer.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Section } from '../../components/marketing/Section.jsx';
 import { formatDay } from '../../components/marketing/ContentArticle.jsx';
+import { filmById } from '../../data/films.js';
 import { CONTENT_PAGES } from '../../content/registry.generated.js';
+
+const FILM = filmById('guides');
 
 /** Every published guide, newest first — built from the content registry. */
 export function BlogIndex() {
@@ -15,9 +19,10 @@ export function BlogIndex() {
         eyebrow="Guides"
         title="Prospecting guides."
         sub="Practical guides to B2B prospecting: finding and checking work email addresses, building contact lists and running outreach that gets replies."
-        width="content"
+        width={FILM ? 'page' : 'content'}
+        aside={FILM && <FilmPlayer film={FILM} priority />}
       />
-      <Section width="content" spacing="sm">
+      <Section id="guides" width="content" spacing="sm">
         {posts.length === 0 ? (
           <p className="text-base text-text-muted">The first guides are on their way.</p>
         ) : (

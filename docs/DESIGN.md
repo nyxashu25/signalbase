@@ -59,8 +59,15 @@ shadow; `shadow-dp` and `shadow-dp-md` are for things that float (menus, dialogs
 - `FeatureRow`: text beside a product visual. `eyebrow, title, desc, points, visual, flip`. `CheckList` for points.
 - `FaqSection`: `eyebrow, title, items, tone`
 - `CtaBand`: the closing plum panel. `title, sub, note, to, label, secondary`
-- `ProductFrame`: the app window around a product preview. `path, label, decorative, action, children`. The previews'
+- `ProductFrame`: the app window around a product preview. `path, label, decorative, children`. The previews'
   shared parts are in `previewParts.jsx`; sample people use `example.com` addresses.
+- `FilmPlayer`: a page's video, with its captions and controls. `film, priority`. No film ever starts by itself or loads
+  before the visitor presses play: until then there's only its still picture. `data/films.js` says which film belongs
+  to which page; the site only builds once every film listed there is finished (`video/STUDIO.md`).
+  The films are light in either theme, so the frame behind them and everything drawn over them (captions, play button,
+  focus ring) have fixed colors. That is the one exception to the rule under Color.
+- `FilmBand`: the same player as a section, with a heading beside it, for pages whose hero is already full.
+  `film, title, sub, tone`
 - `ContentArticle`: the template behind guides, comparisons and tools. `ArticleHero` adds breadcrumbs and the date.
 - `textLink.js`: `TEXT_LINK`, the style of a link inside running text.
 - `components/AuthScreen`: the card behind sign-in, password reset, invites and unsubscribe.
@@ -70,8 +77,7 @@ Reference page: `frontend/src/pages/marketing/NotFound.jsx`.
 
 ## Motion
 
-Color transitions of about 150ms on hover. The product preview on the homepage is the only thing that
-plays by itself. It has a pause button, stops off screen and holds still under `prefers-reduced-motion`.
+Color transitions of about 150ms on hover. Nothing on a public page plays by itself, the films included.
 
 ## Accessibility
 

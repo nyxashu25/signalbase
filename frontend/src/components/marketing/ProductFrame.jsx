@@ -4,14 +4,12 @@ import { cn } from '../ui/cn.js';
  * The app window every product preview sits in: a thin title bar with the
  * address of the screen it shows, and the screen itself. `label` describes
  * the preview to screen readers; pass `decorative` when the made-up rows
- * inside shouldn't be read out. `action` is a real control for the title bar
- * (a pause button), and stays reachable either way.
+ * inside shouldn't be read out.
  */
 export function ProductFrame({
   path = '/app',
   label,
   decorative = false,
-  action,
   className,
   bodyClassName,
   children,
@@ -35,7 +33,6 @@ export function ProductFrame({
         >
           datapit.io{path}
         </span>
-        {action}
       </div>
       <div role={label ? (decorative ? 'img' : 'group') : undefined} aria-label={label}>
         <div aria-hidden={decorative || undefined} className={bodyClassName}>

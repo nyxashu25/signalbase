@@ -3,10 +3,13 @@ import { Link } from 'react-router-dom';
 import { cn } from '../ui/cn.js';
 import { Button } from '../ui/Button.jsx';
 import { Section } from './Section.jsx';
+import { FilmBand } from './FilmBand.jsx';
+import { FilmPlayer } from './FilmPlayer.jsx';
 import { PageHero } from './PageHero.jsx';
 import { CtaBand } from './CtaBand.jsx';
 import { TEXT_LINK } from './textLink.js';
 import { DATABASE_CLAIM } from '../../data/facts.js';
+import { filmForPath } from '../../data/films.js';
 import { SECTIONS } from '../../content/schema.js';
 import { TOOLS } from '../../content/tools.jsx';
 
@@ -527,6 +530,7 @@ function trailFor(meta) {
 export function ContentArticle({ page }) {
   const { meta, hero } = page;
   const Tool = page.tool ? TOOLS[page.tool] : null;
+  const film = filmForPath(meta.path);
   // The database size sentence stays out until facts.js has a number for it.
   const blocks = page.blocks.filter((b) => b.type !== 'dataCoverage' || DATABASE_CLAIM);
   const primary = {
@@ -545,16 +549,18 @@ export function ContentArticle({ page }) {
         title={hero.lines.join(' ')}
         sub={hero.sub}
         updated={meta.updated}
-        width={Tool ? 'page' : 'content'}
+        width={Tool || film ? 'page' : 'content'}
         aside={
-          Tool && (
-            <div className="flex flex-col gap-4">
+          Tool ? (
+            <div id="tool" className="flex flex-col gap-4">
               <Tool />
               <div className="flex flex-wrap gap-3">
                 <ActionLink action={primary} />
                 <ActionLink action={secondary} />
               </div>
             </div>
+          ) : (
+            film && <FilmPlayer film={film} priority />
           )
         }
         className={Tool ? '[&>div]:items-start' : undefined}
@@ -567,7 +573,15 @@ export function ContentArticle({ page }) {
         )}
       </ArticleHero>
 
-      <Section width="content" spacing="sm">
+      {Tool && (
+        <FilmBand
+          film={film}
+          title="What the result tells you"
+          sub="Three addresses, checked in turn."
+        />
+      )}
+
+      <Section id="article" width="content" spacing="sm">
         <article>
           {blocks.map((block, i) => (
             <Block key={i} block={block} className={spaceAbove(block, blocks[i - 1])} />

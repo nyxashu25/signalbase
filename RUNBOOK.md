@@ -29,6 +29,27 @@ Deploy: `git pull`, `npm ci` (backend: `npx prisma migrate deploy`),
 `pm2 restart datapit-api datapit-worker`, then `npm run build:prod` in
 `frontend/` while the API is up.
 
+The videos aren't in git (about 100 MB). When a release changes
+`frontend/src/data/films.generated.json`, copy them to the server first, from
+the computer they were made on:
+
+```bash
+ssh root@200.97.160.235 mkdir -p /var/www/datapit.io/app/frontend/public/assets
+scp -r frontend/public/assets/films root@200.97.160.235:/var/www/datapit.io/app/frontend/public/assets/
+```
+
+- The build checks them before anything else. If a film is missing, or its copy
+  broke off halfway, it stops and names the file, and the live site stays as it
+  was. Copy the files again, then repeat the build.
+- A changed film gets new file names. Leave the old files on the server for a
+  few days: someone with the page still open can go on watching. Then delete the
+  ones whose version is no longer in `films.generated.json`. The next build
+  removes them from the live site.
+- Once it's live, `curl -sI https://datapit.io/assets/films/<file>.mp4` should
+  answer `200` with `Content-Type: video/mp4`.
+
+How the videos are made: `video/STUDIO.md`.
+
 ---
 
 ## Observability surfaces
@@ -303,8 +324,10 @@ is for local development only.
 
 ## Search: prerendered pages, nginx, sitemap (`deploy/nginx/datapit.io.conf`)
 
-`npm run build` in `frontend/` now does three things: the client build, an SSR
-build of `src/prerender/entry-server.jsx`, and `scripts/prerender.mjs`, which
+`npm run build` in `frontend/` first checks that every video is there (see
+"Production server") and indexes the content pages. Then it does three things:
+the client build, an SSR build of `src/prerender/entry-server.jsx`, and
+`scripts/prerender.mjs`, which
 writes `dist/index.html`, `dist/<page>.html` for each public page,
 `dist/404.html`, `dist/app.html` (the noindex shell for `/app`, `/control`
 and the auth screens) and `dist/sitemap.xml`. Titles, descriptions,

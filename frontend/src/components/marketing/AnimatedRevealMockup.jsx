@@ -18,7 +18,7 @@ const PEOPLE = [
     title: 'Director of RevOps',
     company: 'Beacon Labs',
     email: 'jordan.price@example.com',
-    state: 'revealed',
+    revealed: true,
   },
   {
     name: 'Avery Bennett',

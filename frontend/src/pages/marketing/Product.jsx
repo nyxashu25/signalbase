@@ -6,10 +6,12 @@ import { AnimatedSequenceMockup } from '../../components/marketing/AnimatedSeque
 import { CtaBand } from '../../components/marketing/CtaBand.jsx';
 import { FaqSection } from '../../components/marketing/FaqSection.jsx';
 import { FeatureRow } from '../../components/marketing/FeatureRow.jsx';
+import { FilmBand } from '../../components/marketing/FilmBand.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Section } from '../../components/marketing/Section.jsx';
 import { CREDIT_COSTS, LIVE, formatCount } from '../../data/facts.js';
 import { PRODUCT_FAQS } from '../../data/faqs.js';
+import { filmById } from '../../data/films.js';
 import { FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
 
 // What a reveal gives back when a contact has no email on file: a
@@ -106,6 +108,12 @@ export function Product() {
             </ul>
           </nav>
         }
+      />
+
+      <FilmBand
+        film={filmById('product')}
+        title="Two reveals, two results"
+        sub="Search for free, reveal two work emails and see what each one cost."
       />
 
       {MODULES.map((mod, i) => (

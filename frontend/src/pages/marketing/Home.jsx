@@ -4,10 +4,12 @@ import { AnimatedRevealMockup } from '../../components/marketing/AnimatedRevealM
 import { AnimatedSequenceMockup } from '../../components/marketing/AnimatedSequenceMockup.jsx';
 import { CtaBand } from '../../components/marketing/CtaBand.jsx';
 import { FeatureRow } from '../../components/marketing/FeatureRow.jsx';
-import { HeroDemo } from '../../components/marketing/HeroDemo.jsx';
+import { FilmBand } from '../../components/marketing/FilmBand.jsx';
+import { FilmPlayer } from '../../components/marketing/FilmPlayer.jsx';
 import { PageHero } from '../../components/marketing/PageHero.jsx';
 import { Container, Section, SectionHeading } from '../../components/marketing/Section.jsx';
 import { Button } from '../../components/ui/Button.jsx';
+import { filmById } from '../../data/films.js';
 import { CREDIT_COSTS, DATAPIT_SUMMARY, LIVE, formatCount } from '../../data/facts.js';
 import { FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
 
@@ -15,10 +17,8 @@ import { FREE_PLAN_MONTHLY_CREDITS } from '../../data/plans.js';
 // search snippets and AI answers lift.
 const HOME_SUB = `${DATAPIT_SUMMARY} Start free with ${formatCount(FREE_PLAN_MONTHLY_CREDITS)} credits a month.`;
 
-// Follows HeroDemo's tour, which shows a sequence only once sending is live.
-const WALKTHROUGH_CAPTION = LIVE.sequenceSending
-  ? 'Watch one pass through the app: reveal a contact, save it to a list, filter companies, start a sequence and check your credits.'
-  : 'Watch one pass through the app: reveal a contact, save it to a list, filter companies and check your credits.';
+const INTRO = filmById('home');
+const DEMO = filmById('demo');
 
 const INCLUDED = [
   'Work email reveals',
@@ -131,14 +131,7 @@ export function Home() {
           </>
         }
         sub={HOME_SUB}
-        aside={
-          <figure>
-            <HeroDemo />
-            <figcaption className="mt-4 text-pretty text-sm leading-relaxed text-text-muted">
-              {WALKTHROUGH_CAPTION}
-            </figcaption>
-          </figure>
-        }
+        aside={INTRO && <FilmPlayer film={INTRO} priority />}
       >
         <Button to="/login?mode=register" variant="hero" size="xl">
           Start free
@@ -190,6 +183,13 @@ export function Home() {
           </dl>
         </div>
       </Section>
+
+      <FilmBand
+        film={DEMO}
+        tone="lavender"
+        title="See the whole product in 72 seconds"
+        sub="One search, one reveal, one list and one export, with the credits each step costs."
+      />
 
       {FEATURES.map((feature, i) => (
         <Section key={feature.title} tone={i % 2 === 0 ? 'mist' : 'white'}>
